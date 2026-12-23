@@ -1,0 +1,38 @@
+// 連線。兩種走法，介面相同：
+//  1. 在 Claude 裡開：用頁面的 room 功能
+//  2. 公開網址：PeerJS 直連（一人當中繼，中繼離開時其他人自動接手），不用登入
+// 每個人只廣播自己的狀態；謎題進度用「旗標聯集」合併，所以中途加入也會同步
+let room=null,mode=null;export let chan=null;export const peers=new Map();export let myPeer='~';export const MAX=8;
+export const kind=()=>mode;
+export async function init(){if(window.Peer){mode='p2p';return true}try{room=window.claude?.use?await window.claude.use('room'):null}catch(e){room=null}mode=room?'claude':null;return!!room}
+function feed(list){const seen=new Set();for(const p of list){if(p.sameTab){myPeer=p.peer;continue}const d=p.presence;if(!d||typeof d.n!='string'||!Array.isArray(d.p)||d.p.length<4||!d.p.every(Number.isFinite))continue;seen.add(p.peer);const o=peers.get(p.peer)||{id:p.peer};if(o.d!==d){o.d=d;o.at=Date.now()}peers.set(p.peer,o)}for(const k of peers.keys())if(!seen.has(k))peers.delete(k)}
+export async function join(code,create,onErr){peers.clear();if(mode=='p2p'){chan=await p2p(code,create,onErr);return}chan=await room.join('zoo-'+code);chan.onPeers(({peers:ps})=>feed(ps),e=>onErr(e.code))}
+export function send(o){chan?.presence(o).catch(()=>{})}
+export async function leave(){const c=chan;chan=null;peers.clear();try{await c?.leave()}catch(e){}}
+export const alive=o=>!o.d.hid&&Date.now()-o.at<5000;
+export function host(t){let b=null;for(const o of peers.values())if(alive(o)&&(o.d.t<t||(o.d.t===t&&o.id<myPeer))&&(!b||o.d.t<b.d.t||(o.d.t===b.d.t&&o.id<b.id)))b=o;return b}
+// 進房順序：0 開始。用來分配顏色，也用來擋第 9 個人
+export function order(t){const a=[...peers.values()].map(o=>[+o.d.t||0,o.id]);a.push([t,myPeer]);a.sort((x,y)=>x[0]-y[0]||(x[1]<y[1]?-1:1));const m=new Map();a.forEach((q,i)=>m.set(q[1],i));return m}
+
+// ---------- 公開網址用的直連 ----------
+const PID='zoo-rampage-tw-',PO=window.PEER_OPTS||{},wait=ms=>new Promise(r=>setTimeout(r,ms)),rid=()=>Math.random().toString(36).slice(2,10);
+const diff=(a,b)=>{const o={};let n=0;for(const k in b)if(k[0]!='_'&&JSON.stringify(a[k])!==JSON.stringify(b[k])){o[k]=b[k];n++}return n?o:null};
+const ok=d=>d&&typeof d=='object'&&!Array.isArray(d);
+async function p2p(code,create,onErr){const id=rid(),mine={},st=new Map();let gen=0,P=null,hub=false,conn=null,dead=false,busy=false,cs=new Map(),sent={},last=0,rx=Date.now(),hubSent=new Map(),order_=[id];
+  const publish=()=>{const l=[{peer:id,sameTab:true,presence:mine}];for(const[k,v]of st)l.push({peer:k,sameTab:false,presence:v});feed(l)};
+  const mergeP=(k,p)=>{if(!ok(p)||k===id||typeof k!='string'||k.length>20)return;const o={...st.get(k)};for(const q in p)if(q.length<6)o[q]=p[q];st.set(k,o)};
+  const kill=()=>{try{conn?.close()}catch(e){}conn=null;const p=P;P=null;try{p?.destroy()}catch(e){}cs.clear();hubSent.clear();hub=false};
+  const newPeer=pid=>new Promise((res,rej)=>{const p=pid?new window.Peer(pid,PO):new window.Peer(PO);const t=setTimeout(()=>{p.destroy();rej(Error('timeout'))},12000);p.on('open',()=>{clearTimeout(t);res(p)});p.on('error',e=>{if(!p.open){clearTimeout(t);rej(e)}});p.on('disconnected',()=>setTimeout(()=>{if(!dead&&P===p&&!p.destroyed)try{p.reconnect()}catch(e){}},1500))});
+  // 當中繼
+  const beHub=async g=>{const p=await newPeer(PID+code+(g?'-'+g:''));kill();P=p;hub=true;gen=g;p.on('connection',c=>{let k=null;c.on('data',m=>{if(P!==p||!ok(m))return;if(m.hi){if(typeof m.hi!='string'||m.hi.length>20||m.hi===id)return;if(cs.size>=MAX-1&&!cs.has(m.hi)){c.send({full:1});setTimeout(()=>c.close(),600);return}k=m.hi;const old=cs.get(k);if(old&&old!==c)try{old.close()}catch(e){}cs.set(k,c);if(!order_.includes(k))order_.push(k);const all={[id]:mine};for(const[q,v]of st)if(q!==k)all[q]=v;hubSent.set(k,new Map(Object.entries(all).map(([q,v])=>[q,{...v}])));c.send({ok:1,g:gen,all,ord:order_})}if(k&&cs.get(k)===c){c.rx=Date.now();if(m.d){mergeP(k,m.d);publish()}if(m.bye)gone(k,c)}});const gone=(q,cc)=>{if(cs.get(q)!==cc)return;cs.delete(q);hubSent.delete(q);st.delete(q);order_=order_.filter(x=>x!==q);publish()};c.on('close',()=>k&&gone(k,c));c.on('error',()=>k&&gone(k,c));c.gone=()=>k&&gone(k,c)});publish()};
+  // 連到中繼
+  const beLeaf=async g=>{const p=await newPeer();const c=p.connect(PID+code+(g?'-'+g:''),{reliable:true,serialization:'json'});await new Promise((res,rej)=>{const t=setTimeout(()=>rej(Error('timeout')),9000);const f=e=>{clearTimeout(t);rej(e)};p.on('error',f);c.on('error',f);c.on('open',()=>c.send({hi:id,d:mine}));c.on('data',m=>{if(!ok(m))return;rx=Date.now();if(m.full){f(Object.assign(Error('full'),{type:'full'}));return}if(m.ok){clearTimeout(t);kill();P=p;conn=c;gen=m.g|0;sent={...mine};st.clear();for(const k in m.all)mergeP(k,m.all[k]);if(Array.isArray(m.ord))order_=m.ord;publish();res();return}if(conn!==c)return;if(ok(m.p)){for(const k in m.p)mergeP(k,m.p[k])}if(Array.isArray(m.x))for(const k of m.x)st.delete(k);if(Array.isArray(m.ord))order_=m.ord;publish()});c.on('close',()=>{if(conn===c)lost()})}).catch(e=>{p.destroy();throw e})};
+  const find=async g0=>{let e0;for(let g=g0;g<g0+3;g++)try{await beLeaf(g);return true}catch(e){if(e.type=='full')throw e;e0=e;if(e.type!='peer-unavailable'&&e.message!='timeout')break}return false};
+  // 中繼不見了：照進房順序由下一個人接手
+  const lost=async()=>{if(dead||busy)return;busy=true;const g=gen,rest=order_.slice(1),rank=Math.max(0,rest.indexOf(id));kill();for(let k=0;k<6&&!dead;k++){try{if(rank===k||k>3){try{order_=[id,...rest.slice(k+1)];const keep=new Map(st);st.clear();for(const q of rest.slice(k+1))if(keep.has(q)&&q!==id)st.set(q,keep.get(q));await beHub(g+1);for(const q of[...st.keys()])setTimeout(()=>{if(hub&&!cs.has(q)){st.delete(q);publish()}},9000);busy=false;return}catch(e){}}await wait(900+rank*250);if(await find(g+1)){busy=false;return}}catch(e){break}}busy=false;if(!dead)onErr('lost')};
+  if(create)await beHub(0);else if(!await find(0)){kill();throw Object.assign(Error('none'),{type:'none'})}
+  const tick=setInterval(()=>{if(dead)return;const now=Date.now();if(hub){if(now-last>8000&&last&&cs.size==0&&st.size)st.clear();for(const[k,c]of[...cs]){if(now-(c.rx||now)>15000){c.gone?.();try{c.close()}catch(e){}continue}if(!c.open)continue;if(c.dataChannel?.bufferedAmount>200000)continue;const S=hubSent.get(k),p={};let any=0;const src=new Map(st);src.set(id,mine);for(const[q,v]of src){if(q===k)continue;const o=diff(S.get(q)||{},v);if(o){p[q]=o;S.set(q,{...v});any=1}}const x=[...S.keys()].filter(q=>!src.has(q));x.forEach(q=>S.delete(q));const os=order_.join();const m={};if(any)m.p=p;if(x.length)m.x=x;if(c.os!==os){c.os=os;m.ord=order_}if(now-(c.tx||0)>1000||any||x.length||m.ord){c.tx=now;c.send(m)}}}
+    else if(conn?.open){const d=diff(sent,mine);if(d||now-last>1000){sent={...mine};conn.send(d?{d}:{});last=now;return}if(now-rx>7000&&!document.hidden)lost()}if(hub)last=now},80);
+  const vis=()=>{if(dead||document.hidden)return;rx=Date.now()+1500;if(hub&&!busy)setTimeout(async()=>{if(dead||!hub||busy||[...cs.values()].some(c=>Date.now()-(c.rx||0)<4000))return;busy=true;const g=gen,keep=new Map(st);try{const p=await newPeer();const c=p.connect(PID+code+'-'+(g+1),{reliable:true,serialization:'json'});const yes=await new Promise(r=>{setTimeout(()=>r(false),4000);c.on('open',()=>r(true));p.on('error',()=>r(false))});p.destroy();if(yes){hub=false;await find(g+1)}}catch(e){}busy=false},2500)};document.addEventListener('visibilitychange',vis);
+  const bye=()=>{try{if(conn?.open)conn.send({bye:1})}catch(e){}};addEventListener('pagehide',bye);
+  return{presence:async o=>{for(const k in o)if(o[k]===null||o[k]===undefined)mine[k]=null;else mine[k]=typeof o[k]=='object'?JSON.parse(JSON.stringify(o[k])):o[k]},leave:async()=>{dead=true;bye();clearInterval(tick);document.removeEventListener('visibilitychange',vis);removeEventListener('pagehide',bye);await wait(60);kill()},get hub(){return hub},get gen(){return gen}}}

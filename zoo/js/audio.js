@@ -1,0 +1,42 @@
+// 動物叫聲、配樂全部用程式合成，沒有外部音檔
+let ac,out,comp,nb,ds,lp;export let ready=false;const G={};
+export const opt={vol:.9,tts:true};
+export function init(){if(ac){ac.resume();return}try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}comp=ac.createDynamicsCompressor();out=ac.createGain();out.gain.value=opt.vol;out.connect(comp);comp.connect(ac.destination);
+  nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  // 殘響
+  const ir=ac.createBuffer(2,ac.sampleRate*1.8,ac.sampleRate);for(let c=0;c<2;c++){const q=ir.getChannelData(c);for(let i=0;i<q.length;i++)q[i]=(Math.random()*2-1)*Math.pow(1-i/q.length,3)}G.rev=ac.createConvolver();G.rev.buffer=ir;G.rg=ac.createGain();G.rg.gain.value=.25;G.rev.connect(G.rg);G.rg.connect(out);
+  ready=true;setInterval(tick,60)}
+export function setVol(v){opt.vol=v;if(out)out.gain.value=v}
+const now=()=>ac.currentTime;
+let me={x:0,z:0,yaw:0};export function listener(x,z,yaw){me.x=x;me.z=z;me.yaw=yaw}
+function dst(pos,vol,rev=1){const g=ac.createGain();g.gain.value=vol;if(pos){const dx=pos[0]-me.x,dz=pos[1]-me.z,d=Math.hypot(dx,dz);g.gain.value=vol/(1+d*d*.012);const p=ac.createStereoPanner();const rx=-Math.cos(me.yaw)*dx+Math.sin(me.yaw)*dz;p.pan.value=Math.max(-.9,Math.min(.9,rx/(d+1.5)));g.connect(p);p.connect(out);if(rev)p.connect(G.rev)}else{g.connect(out)}return g}
+export function tone(f,t,o={}){if(!ready)return;const a=ac.createOscillator(),g=ac.createGain(),s=now()+(o.at||0);a.type=o.w||'sine';a.frequency.setValueAtTime(f,s);if(o.to)a.frequency.exponentialRampToValueAtTime(o.to,s+t);g.gain.setValueAtTime(0.0001,s);g.gain.linearRampToValueAtTime(1,s+(o.a||.005));g.gain.exponentialRampToValueAtTime(.001,s+t);a.connect(g);g.connect(o.bus||dst(o.pos,o.v||.2));a.start(s);a.stop(s+t+.05);return a}
+export function nz(t,o={}){if(!ready)return;const a=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter(),s=now()+(o.at||0);a.buffer=nb;f.type=o.ft||'lowpass';f.frequency.setValueAtTime(o.f||800,s);if(o.to)f.frequency.exponentialRampToValueAtTime(o.to,s+t);f.Q.value=o.q||1;g.gain.setValueAtTime(1,s);g.gain.exponentialRampToValueAtTime(.001,s+t);a.connect(f);f.connect(g);g.connect(o.bus||dst(o.pos,o.v||.2));a.start(s,Math.random());a.stop(s+t)}
+const AN={
+  dog:p=>{for(const a of[0,.17]){tone(520,.11,{to:210,w:'sawtooth',v:.3,pos:p,at:a});nz(.07,{f:1200,v:.2,pos:p,at:a})}},cat:p=>{tone(620,.16,{to:980,w:'sawtooth',v:.13,pos:p});tone(980,.32,{to:480,w:'sawtooth',v:.13,pos:p,at:.15})},
+  cow:p=>{tone(150,.95,{to:112,w:'sawtooth',v:.32,pos:p,a:.12});tone(302,.9,{to:220,w:'triangle',v:.16,pos:p,a:.12})},chick:p=>{for(let i=0;i<3;i++)tone(2300,.07,{to:3300,v:.14,pos:p,at:i*.11})},
+  pig:p=>{for(let i=0;i<3;i++){tone(190+i*20,.12,{to:120,w:'sawtooth',v:.24,pos:p,at:i*.15});nz(.1,{f:700,ft:'bandpass',q:4,v:.3,pos:p,at:i*.15})}},elephant:p=>{tone(330,.75,{to:640,w:'sawtooth',v:.24,pos:p,a:.05});tone(338,.7,{to:655,w:'square',v:.08,pos:p})},
+  monkey:p=>{for(let i=0;i<4;i++)tone(700+i*90,.09,{to:1300,w:'triangle',v:.2,pos:p,at:i*.12})},penguin:p=>{tone(420,.3,{to:330,w:'square',v:.1,pos:p});tone(430,.35,{to:300,w:'square',v:.1,pos:p,at:.3})},bunny:p=>{tone(1200,.08,{to:1800,v:.15,pos:p});tone(1500,.1,{to:2100,v:.15,pos:p,at:.12})},
+  lion:p=>{tone(110,.9,{to:70,w:'sawtooth',v:.4,pos:p,a:.1});nz(.9,{f:500,to:200,v:.3,pos:p})},bee:p=>tone(210,.3,{to:250,w:'sawtooth',v:.07,pos:p})};AN.tiger=AN.lion;AN.hog=AN.pig;AN.fox=AN.dog;AN.parrot=AN.chick;AN.polar=AN.lion;
+export const cry=(sp,p)=>ready&&(AN[sp]||AN.bunny)(p);
+export const sfx={
+  step(k,pos,v=.08){if(k==1)nz(.16,{f:1400,to:400,v:v*2,pos,ft:'bandpass'});else nz(.05,{f:k?900:500,v,pos})},ding(){[880,1174,1568].forEach((f,i)=>tone(f,.4,{v:.16,at:i*.08}))},big(){[523,659,784,1046,1318,1568].forEach((f,i)=>tone(f,.7,{v:.16,w:'triangle',at:i*.09}))},
+  no(){tone(300,.18,{to:220,w:'square',v:.1});tone(220,.35,{to:130,w:'square',v:.1,at:.17})},blip(f=700){tone(f,.08,{w:'triangle',v:.14})},coin(){tone(1320,.09,{w:'square',v:.08});tone(1760,.35,{w:'square',v:.08,at:.08})},
+  boing(pos){tone(180,.4,{to:720,v:.4,pos});tone(260,.3,{to:900,w:'triangle',v:.15,pos,at:.04})},bonk(){tone(220,.16,{to:70,v:.6});nz(.12,{f:1800,v:.4});tone(1300,.9,{to:300,v:.12,at:.1})},whee(){tone(500,.9,{to:1500,w:'triangle',v:.14})},
+  thr(){nz(.18,{f:900,to:2500,ft:'bandpass',v:.25})},splat(pos){nz(.14,{f:900,to:200,v:.5,pos})},door(pos){nz(1,{f:250,to:600,v:.4,pos});tone(90,.9,{to:160,w:'sawtooth',v:.12,pos})},pop(pos){tone(500,.08,{to:1400,v:.3,pos})},boom(pos){nz(.8,{f:1600,to:120,v:.5,pos});for(let i=0;i<5;i++)tone(900+Math.random()*1500,.25,{v:.05,pos,at:.1+i*.05})},
+  honk(pos){for(const f of[440,554])tone(f,.18,{w:'square',v:.1,pos});for(const f of[440,554])tone(f,.3,{w:'square',v:.1,pos,at:.24})},rumble(pos){nz(.22,{f:160,v:.6,pos})},
+  note(sp,i,pos){const f=[262,392,523,784][i];tone(f,.5,{w:'triangle',v:.28,pos});tone(f*2,.3,{v:.08,pos});cry(sp,pos)}
+};
+export const st={chase:0,party:0,on:false,music:.55};
+let bt=0,step=0,duckT=0;const MEL=[[7,-1,4,7,9,-1,7,-1],[5,-1,4,2,0,-1,-1,-1],[4,4,5,7,9,7,5,4],[2,-1,7,-1,4,-1,-1,-1],[7,-1,4,7,12,-1,9,-1],[11,-1,9,7,5,-1,-1,-1],[4,5,7,4,2,4,5,2],[0,-1,0,-1,0,-1,-1,-1]],CH=[0,5,0,7,0,5,7,0];
+function tick(){if(!ready)return;const t=now();if(!st.on){bt=t;return}const fast=st.chase>.3||st.party,sp=fast?.115:.16;if(bt<t-.5)bt=t;while(bt<t+.14){const at=Math.max(0,bt-t),s=step%8,bar=(step>>3)%8,v=st.music*(t<duckT?.35:1),r=CH[bar],up=fast?2:0;
+    if(s%4==0)tone(131*2**((r+up)/12)*(s?.75:1),.2,{w:'triangle',v:.3*v,at});if(s%4==2)for(const c of[4,7])tone(262*2**((r+c+up)/12),.08,{w:'square',v:.035*v,at});const m=MEL[bar][s];if(m>=0)tone(523*2**((m+up)/12),.15,{w:'triangle',v:.17*v,at});if(s%2==1)nz(.03,{f:7000,ft:'highpass',v:.07*v,at});if(fast&&s%2==0)tone(120,.1,{to:45,v:.32*v,at});if(fast&&s%4==2)nz(.08,{f:2200,ft:'bandpass',v:.2*v,at});step++;bt+=sp}}
+// ---------- 旁白與喊話：預先錄好的自然人聲 ----------
+import {NARR,SHOUT} from './voice-data.js';
+const RATE=[1.1,.97,1.04,1.24,.93,1.06,.84,1.1],buf={};let nar=0,cur=null,sh=null;
+const load=f=>buf[f]||(buf[f]=fetch('voice/'+f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).catch(()=>{delete buf[f];return null}));
+function play(b,t,o){const a=ac.createBufferSource();a.buffer=b;a.playbackRate.value=o.rate||1;a.connect(dst(o.pos,o.v,0));a.start(0,t[0],t[1]+.05);return a}
+const duck=s=>{duckT=Math.max(duckT,now()+s)};
+export async function say(k){if(!ready||!opt.tts)return;const id=say.n=(say.n||0)+1,b=await load(`narrator${nar+1}.mp3`),t=NARR[nar][k];if(!b||!t||id!==say.n||!opt.tts)return;try{cur?.stop()}catch(e){}cur=play(b,t,{v:1.15});duck(t[1])}
+export function narrator(i,demo){nar=Math.max(0,Math.min(2,i|0));if(!ready)return;load(`narrator${nar+1}.mp3`);load('shout.mp3');if(demo)say('z4')}
+export async function shout(c,i,pos){if(!ready||!opt.tts)return;const b=await load('shout.mp3'),t=SHOUT[c+'_'+i];if(!b||!t)return;if(!pos)try{sh?.stop()}catch(e){}const a=play(b,t,{v:pos?1.5:1,pos,rate:RATE[c]});if(!pos)sh=a}

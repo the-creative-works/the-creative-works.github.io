@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>動物小鎮大暴走</title>
+<meta name="description" content="明亮搞笑的 3D 動物小鎮合作解謎，最多 8 人，免登入，打開連結就能玩。">
+<meta property="og:title" content="動物小鎮大暴走"><meta property="og:description" content="和朋友一起抓小雞、猜謎、躲暴走牛。最多 8 人，免登入。"><meta property="og:type" content="website"><meta property="og:url" content="https://the-creative-works.github.io/zoo/"><meta property="og:image" content="https://the-creative-works.github.io/zoo/cover.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<style>
+:root{color-scheme:light;--k:#23324a;--y:#ffd23f;--r:#ff6b5e;--b:#3f8dff;--w:#fffdf5}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#8fd8ff;color:var(--k);font:700 16px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0}[hidden]{display:none!important}:focus-visible{outline:3px solid var(--k);outline-offset:2px}
+.t{font-family:"Dela Gothic One","Noto Sans TC",sans-serif;font-weight:400}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><canvas id="c"></canvas>
+<style>
+#menu{position:fixed;inset:0;overflow:auto;touch-action:pan-y;pointer-events:none}#menu .in{pointer-events:auto;width:min(430px,100%);margin:0 0 0 clamp(0px,4vw,60px);padding:24px 0;display:grid;gap:12px;min-height:100%;align-content:center}
+#menu h1{font-size:clamp(40px,10vw,58px);line-height:1.05;margin:0;color:#fff;-webkit-text-stroke:10px var(--k);paint-order:stroke fill}
+.cd{background:var(--w);border-radius:22px;padding:16px;display:grid;gap:11px;box-shadow:0 6px 0 #23324a40}
+#load i{display:block;height:14px;border-radius:9px;background:#23324a22;overflow:hidden}#load b{display:block;height:100%;width:3%;background:var(--r)}
+#chs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}#chs button{border-radius:14px;padding:0;aspect-ratio:1;display:grid;align-content:end;background:var(--y) center/cover;overflow:hidden}#chs span{background:#fffc;font-size:14px;line-height:1.5}#chs [aria-pressed=true]{outline:4px solid var(--r)}#chs [aria-pressed=true] span{background:var(--r);color:#fff}#chd{text-align:center}
+input[type=text]{background:#fff;border:2px solid var(--k);border-radius:13px;padding:8px 12px;height:48px;width:100%;user-select:text;-webkit-user-select:text}
+.btn{background:var(--r);color:#fff;font-weight:900;font-size:18px;min-height:52px;padding:6px 14px;border-radius:15px;box-shadow:0 5px 0 #c94238}.btn:active{transform:translateY(4px);box-shadow:none}.btn.s{background:var(--y);color:var(--k);box-shadow:0 5px 0 #d9a514;font-size:16px;min-height:46px}.btn:disabled{opacity:.5;cursor:default}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}#net{font-size:14px;margin:0;text-align:center}details{font-size:15px;font-weight:500}summary{cursor:pointer;font-weight:900;min-height:32px}details p{margin:4px 0}
+@media(max-width:760px){#menu .in{margin:0;width:100%;padding:43vh 12px 16px;align-content:start}#menu h1{position:absolute;top:18px;left:14px;font-size:38px}#chs{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}#chs button{aspect-ratio:1/1.35;background-size:auto 72%;background-position:center top;background-repeat:no-repeat}#chs span{font-size:13px}}
+</style>
+<main id="menu"><div class="in"><h1 class="t">動物小鎮<br>大暴走</h1><div class="cd">
+<div id="load"><span id="lt">正在煮珍珠</span><i><b id="lb"></b></i></div>
+<div id="form" hidden style="display:grid;gap:11px">
+<div id="chs" role="group" aria-label="選動物"></div><div id="chd"></div>
+<input type="text" id="nm" maxlength="8" autocomplete="off" placeholder="你的名字" aria-label="你的名字">
+<button class="btn" id="mk">開房間找朋友</button>
+<div class="row"><input type="text" id="cd" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="4 位房號" aria-label="房號"><button class="btn s" id="jn">加入房間</button></div>
+<div class="row"><button class="btn s" id="so">一個人玩</button><button class="btn s" id="ct" hidden>繼續</button></div>
+<p id="net">正在確認連線功能…</p>
+<details><summary>怎麼玩</summary><p>手機：左邊搖桿移動（推到底是跑），右邊滑動看四周。</p><p>電腦：WASD 移動、滑鼠看、Shift 跑、空白鍵跳、E 互動、左鍵丟香蕉、F 叫一聲、T 喊話、Esc 選單。</p><p>踩動物的頭和乾草堆會彈很高。叫一聲，附近的動物會愣住。丟香蕉可以引開搗蛋鬼。朋友可以抱起來丟出去。</p></details>
+<details><summary>設定</summary><div id="set1"></div></details></div></div></div></main>
+<style>
+#hud{position:fixed;inset:0;pointer-events:none}
+#tl{position:absolute;left:12px;top:12px;max-width:min(330px,62vw);background:#fffdf5e8;border-radius:16px;padding:9px 14px}#zn{font-size:19px;line-height:1.2;color:var(--r)}#ob{font-size:15px;line-height:1.45;margin-top:3px}#pc{font-size:14px;margin-top:2px;color:#a86b00}
+#tr{position:absolute;right:12px;top:12px;display:grid;gap:5px;justify-items:end;font-size:14px}#tr button{pointer-events:auto;background:#fffdf5e8;border-radius:13px;min-height:44px;padding:4px 15px;font-weight:900}#ps{display:grid;gap:4px;justify-items:end}#ps span{background:#fffdf5e8;border-radius:10px;padding:1px 9px;font-weight:900}#ps .p{color:#fff;border:3px solid #fff;outline:2px solid var(--k);border-radius:12px;font-size:15px;text-shadow:0 0 3px #16213a,0 1px 2px #16213a;margin:1px 2px}
+#ar{width:54px;height:54px;border-radius:50%;background:#fffdf5e8;display:grid;place-items:center}#ar::before{content:"";width:0;height:0;border:11px solid transparent;border-top:0;border-bottom:26px solid var(--r)}
+#x{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #23324a99}
+#pr{position:absolute;left:50%;top:57%;transform:translateX(-50%);background:var(--k);color:#fff;border-radius:13px;padding:5px 15px;white-space:nowrap;overflow:hidden}#pr b{background:var(--y);color:var(--k);padding:0 8px;border-radius:6px;margin-right:8px}#pr i{position:absolute;left:0;bottom:0;height:5px;background:var(--y);width:0}
+#sb{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);width:min(620px,84vw);text-align:center;font-size:18px;line-height:1.75}#sb span{background:#fffdf5ee;border-radius:10px;padding:4px 13px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#bl{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:grid;justify-items:center;gap:6px}#st{width:180px;height:10px;border-radius:6px;background:#23324a55;overflow:hidden}#st b{display:block;height:100%;background:#35c26b}#iv{color:#fff;font-weight:900;-webkit-text-stroke:5px var(--k);paint-order:stroke fill}
+#big{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:clamp(32px,8.5vw,66px);line-height:1.15;color:var(--y);-webkit-text-stroke:11px var(--k);paint-order:stroke fill;opacity:0;transition:opacity .3s;padding:0 12px 16vh}#big small{font:900 19px/1.5 "Noto Sans TC",sans-serif;color:#fff;-webkit-text-stroke:6px var(--k);paint-order:stroke fill;display:block}
+#tc{position:absolute;inset:0}#tc>*{pointer-events:auto}#lk{position:absolute;inset:0}#js{position:absolute;left:20px;bottom:28px;width:132px;height:132px;border-radius:50%;background:#fff5;border:4px solid #fffb}#jk{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:#fff}
+.tb{position:absolute;border-radius:50%;width:60px;height:60px;background:#fffdf5e0;font-weight:900;font-size:15px;line-height:1.15;padding:0;box-shadow:0 4px 0 #23324a55}.tb:active{transform:translateY(3px)}.tb.hi{background:var(--r);color:#fff}
+#b-e{right:22px;bottom:104px;width:80px;height:80px;font-size:18px}#b-j{right:30px;bottom:28px}#b-t{right:112px;bottom:40px}#b-f{right:114px;bottom:114px;width:54px;height:54px}#b-m{right:36px;bottom:198px;width:52px;height:52px}
+.dlg{position:fixed;inset:0;background:#23324a88;display:grid;place-items:center;padding:14px;z-index:5;overflow:auto;touch-action:pan-y}.dlg h2{font-size:27px;line-height:1.15;margin:0}.dlg p{margin:0}.dlg .cd{width:min(380px,100%)}
+#wh{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;grid-template-columns:1fr 1fr;gap:7px;width:min(400px,70vw);pointer-events:auto}#wh button{background:#fffdf5;border-radius:13px;min-height:50px;font-weight:900}#wh button:hover{background:var(--y)}
+.set{display:grid;gap:6px;font-size:15px}.set label{display:grid;grid-template-columns:1fr 140px;align-items:center;min-height:36px}.set input[type=checkbox]{width:24px;height:24px;justify-self:end;accent-color:var(--r)}.set select{font:inherit;height:40px;border:2px solid var(--k);border-radius:10px;background:#fff;color:var(--k);width:100%}.set input[type=range]{width:100%;accent-color:var(--r);touch-action:pan-x}
+.dlg{align-items:start}.dlg>.cd{margin:auto}.dlg .cd.wide{width:min(620px,100%)}
+.tm{display:grid;gap:5px;font-size:15px}.tt{display:flex;justify-content:space-between;align-items:baseline}.tt b{font-size:25px;color:var(--r)}.tr{display:grid;grid-template-columns:8.2em minmax(0,1fr) 6.4em;gap:8px;align-items:center}.tr em{height:12px;border-radius:7px;background:#23324a1c;overflow:hidden}.tr i{display:block;height:100%;border-radius:7px;background:var(--b)}.tr i.run{background:var(--y)}.tr b{text-align:right}
+#aw{display:grid;grid-template-columns:1fr 1fr;gap:9px}.aw{background:var(--y);border-radius:16px;padding:10px 12px;display:grid;gap:5px;align-content:start;transition:transform .35s,opacity .35s}.aw:nth-child(2){background:#ffb3a8}.aw:nth-child(3){background:#bfe3ff}.aw:nth-child(4){background:#c8efa6}.aw.off{opacity:0;transform:scale(.7)}.aw h3{margin:0;font-size:19px;line-height:1.2}.aw p{font-size:14px;line-height:1.4}
+.who{display:flex;align-items:center;gap:8px;min-height:50px}.who u{width:48px;height:48px;border-radius:13px;background:#fff center/cover;flex:none}.p{color:#fff;border:3px solid #fff;outline:2px solid var(--k);border-radius:12px;padding:0 9px;font-weight:900;text-shadow:0 0 3px #16213a,0 1px 2px #16213a;justify-self:start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rl{display:grid;gap:6px;font-size:14px}.rr{display:grid;grid-template-columns:minmax(0,2.2fr) repeat(5,minmax(0,1fr));gap:4px;align-items:center;text-align:center}.rr .p{font-size:14px;margin-left:2px}.rr.h{font-size:13px}.rr.h span:first-child{text-align:left}
+@media(max-width:420px){.tr{grid-template-columns:7.6em minmax(0,1fr) 6.2em;font-size:14px}.aw{padding:9px}}
+body.m #bl{bottom:auto;top:65%}body.m #sb{bottom:290px;font-size:16px}
+@media(max-height:460px){body.m #sb{bottom:12px;width:46vw}body.m #bl{top:68%}#big{font-size:38px;padding-bottom:6vh}#tl{max-width:44vw}#ob{font-size:14px}#menu .in{align-content:start;padding:12px 0;margin-left:auto;margin-right:12px}#menu h1{position:fixed;left:16px;top:12px;font-size:36px}#chs{grid-template-columns:repeat(8,1fr)}}
+</style>
+<div id="hud" hidden><div id="x"></div><div id="tc" hidden><div id="lk"></div><div id="js"><div id="jk"></div></div><button class="tb" id="b-e">互動</button><button class="tb" id="b-j">跳</button><button class="tb" id="b-t">香蕉</button><button class="tb" id="b-f">叫</button><button class="tb" id="b-m">喊話</button></div>
+<div id="tl"><div id="zn" class="t"></div><div id="ob"></div><div id="pc"></div></div>
+<div id="tr"><button id="mb">選單</button><div id="ps"></div><div id="ar" hidden></div></div>
+<div id="pr" hidden><span></span><i></i></div><div id="sb"></div><div id="bl"><div id="iv"></div><div id="st"><b></b></div></div><div id="big" class="t"></div><div id="wh" hidden></div></div>
+<div class="dlg" id="mn" hidden><div class="cd"><h2 class="t">休息一下</h2><p id="rc"></p><button class="btn s" id="cp" hidden>複製邀請連結</button><div id="mt" class="tm"></div><button class="btn s" id="see" hidden>看成績和頒獎</button><details><summary>設定</summary><div id="set2"></div></details><button class="btn" id="rsu">繼續玩</button><button class="btn s" id="uns">脫離卡點（回到目前關卡入口）</button><button class="btn s" id="lv">離開</button><p style="font-size:13px;font-weight:500">模型：動物 Kenney、小鎮與植物 Quaternius、食物與車 KayKit（皆為 CC0 授權）。旁白：Kokoro（Apache 2.0）。連線：PeerJS（MIT）</p></div></div>
+<div class="dlg" id="en" hidden><div class="cd wide"><div><h2 class="t" id="eh1">恭喜你們！</h2><p>不管花了多少時間，過關就是贏。</p></div><div id="rt" class="tm"></div><div id="aw"></div><div id="rl"></div><p id="rw"></p><button class="btn" id="st2">留下來一起跳舞</button><div class="row"><button class="btn s" id="ag">再玩一次</button><button class="btn s" id="eh">回到選單</button></div></div></div>
+<script src="vendor/peerjs.min.js"></script><script type="module" src="js/game.js"></script></body></html>
