@@ -1,9 +1,9 @@
 // 遊戲主程式：操作、解謎、會搗蛋的動物、連線、介面
-import {LABELS,THREE,MOBILE,clamp,lerp,damp,angd,rng,hash,shuffle,pick,lam,glow,tex,label,sprite,FONT,E,S,B,C,kitMesh} from './core.js';
-import {SP as SPX,Crowd,solo,outline,partIndex,texReady} from './models.js';
-import {ZONES,phys,root,A,zg,nav,build,zoneAt} from './town.js';
-import * as au from './audio.js';
-import * as net from './net.js';
+import {LABELS,THREE,MOBILE,clamp,lerp,damp,angd,rng,hash,shuffle,pick,lam,glow,tex,label,sprite,FONT,E,S,B,C,kitMesh} from './core.js?v=d79bac3d';
+import {SP as SPX,Crowd,solo,outline,partIndex,texReady} from './models.js?v=d79bac3d';
+import {ZONES,phys,root,A,zg,nav,build,zoneAt} from './town.js?v=d79bac3d';
+import * as au from './audio.js?v=d79bac3d';
+import * as net from './net.js?v=d79bac3d';
 const $=i=>document.getElementById(i),sfx=au.sfx,rnd=Math.random;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('zoo_'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('zoo_'+k,JSON.stringify(v))}catch(e){}}};
 const opt=Object.assign({sens:1,vol:.8,mus:.55,eye:1.5,nar:0,tts:true,hi:!MOBILE},store.get('opt',{}));
