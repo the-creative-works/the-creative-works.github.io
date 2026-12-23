@@ -1,10 +1,10 @@
 // 遊戲主程式：操作、解謎、會搗蛋的動物、連線、介面
-import {LABELS,THREE,MOBILE,clamp,lerp,damp,angd,rng,hash,shuffle,pick,lam,glow,tex,label,sprite,FONT,E,S,B,C,kitMesh} from './core.js?v=8447f9bc';
-import {SP as SPX,Crowd,solo,texReady} from './models.js?v=8447f9bc';
-import {ZONES,phys,root,A,zg,nav,build,zoneAt} from './town.js?v=8447f9bc';
-import {hero,heroPaw,tris} from './heroes.js?v=8447f9bc';
-import * as au from './audio.js?v=8447f9bc';
-import * as net from './net.js?v=8447f9bc';
+import {LABELS,THREE,MOBILE,clamp,lerp,damp,angd,rng,hash,shuffle,pick,lam,glow,tex,label,sprite,FONT,E,S,B,C,kitMesh} from './core.js?v=1463bb51';
+import {SP as SPX,Crowd,solo,texReady} from './models.js?v=1463bb51';
+import {ZONES,phys,root,A,zg,nav,build,zoneAt} from './town.js?v=1463bb51';
+import {hero,heroPaw,tris} from './heroes.js?v=1463bb51';
+import * as au from './audio.js?v=1463bb51';
+import * as net from './net.js?v=1463bb51';
 const $=i=>document.getElementById(i),sfx=au.sfx,rnd=Math.random;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('zoo_'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('zoo_'+k,JSON.stringify(v))}catch(e){}}};
 const opt=Object.assign({sens:1,vol:.8,mus:.55,eye:1.5,nar:0,tts:true,hi:!MOBILE},store.get('opt',{}));
@@ -19,11 +19,12 @@ let scl=1;function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.
 const draw=()=>R.render(scene,cam);
 
 // ---------- 設定資料 ----------
-const CH=[['bunny','兔子','平常就跳得比較高'],['tiger','老虎','平常就跑得最快'],['dog','狗狗','地上有發光腳印帶你找目標'],['chick','小雞','按住跳可以滑翔，在空中就隱形；但體重輕，被撞會飛更遠'],['pig','豬豬','被撞不會飛起來，只會晃一小步'],['cat','貓咪','要靠很近，小雞才會跑'],['elephant','大象','撞不飛，撞到牠的牛、車子和隊友反而被彈開；搔癢快一倍'],['penguin','企鵝','跑步不會累，在水裡也不會變慢']];
+// 編號、名字、平常的優勢、選角色時的一句話介紹
+const CH=[['bunny','兔子','跳得比較高','跳得又高又遠，專門抄捷徑'],['tiger','老虎','跑得最快','跑最快，衝過去把搗蛋鬼撞暈'],['dog','狗狗','地上有腳印帶路','會帶路，一吼嚇跑一群搗蛋鬼'],['chick','小雞','按住跳可以滑翔，但被撞會飛更遠','會飛，在空中誰都偷不到牠'],['pig','豬豬','撞不飛','撞不飛，還能保護旁邊的隊友'],['cat','貓咪','小雞比較不怕牠','會躲起來，搗蛋鬼找不到牠'],['elephant','大象','撞不飛，還會把對方彈開','撞不飛，撞牠的反而被彈開'],['penguin','企鵝','跑步不會累','跑不累，趴下來滑超快']];
 // 主動技能：名稱、按鈕字、冷卻秒數、持續秒數、說明
 // 每隻技能一定屬於「驅離」（搗蛋動物暈完會逃走）或「隱形」（牠們偵測不到你、不會來偷）；作用時間佔冷卻約 35～47%
-const SKL=[['超級大跳','大跳',11,0,'跳得又高又遠，落地把身邊的搗蛋動物震跑','震暈 1.5 秒，再逃走 3 秒'],['猛虎衝刺','衝刺',11,1.1,'往前猛衝，撞到的動物全部撞暈','撞暈 3 秒，再逃走 2 秒'],['牧羊犬大吼','大吼',15,0,'大範圍嚇跑搗蛋動物，把小雞往雞圈趕一段','嚇暈 1 秒，再逃走 6 秒'],['拍翅起飛','起飛',10,4,'飛上天滑翔，在空中時搗蛋動物找不到你、搶不到你','滯空約 3.5 秒，離地就隱形'],['肉彈護盾','護盾',18,5,'把靠近的搗蛋動物彈跑，旁邊隊友也受保護','護盾 5 秒，彈開後逃走 3 秒'],['躡手躡腳','躲貓貓',16,6,'搗蛋動物看不到你，小雞也不太會跑','隱形 6 秒'],['大象噴水','噴水',13,0,'把前面的搗蛋動物沖跑，拖慢暴走大隊','沖暈 2 秒，再逃走 4 秒'],['肚皮滑行','滑行',12,2.2,'滑超快又撞不到，搗蛋動物找不到你','隱形 3.5 秒（滑行 2.2 秒）']];
-const KIND=['驅離','驅離','驅離','隱形','驅離','隱形','驅離','隱形'],HIDE=[0,0,0,.3,0,6,0,3.5];
+const SKL=[['超級大跳','大跳',11,0,'落地震跑身邊的搗蛋鬼','震暈 1.5 秒'],['猛虎衝刺','衝刺',11,1.1,'撞暈碰到的動物','暈 3 秒'],['牧羊犬大吼','大吼',15,0,'嚇跑搗蛋鬼，把小雞往雞圈趕','逃走 6 秒'],['拍翅起飛','起飛',10,4,'飛上天，誰都偷不到你','約 3.5 秒'],['肉彈護盾','護盾',18,5,'彈開搗蛋鬼，也保護隊友','5 秒'],['躡手躡腳','躲貓貓',16,6,'搗蛋鬼看不到你','6 秒'],['大象噴水','噴水',13,0,'沖跑前面的搗蛋鬼','逃走 4 秒'],['肚皮滑行','滑行',12,2.2,'往前滑，誰都偷不到你','3.5 秒']];
+const HIDE=[0,0,0,.3,0,6,0,3.5];
 const NV=['z0','z1','z2','z3','z4'];
 const MEME=['是在哈囉？','笑死','母湯喔','芭比Q了','我就爛','快來幫我','在這邊！','像極了愛情'];
 const FN={burger:'漢堡',onion:'洋蔥',tomato:'番茄',carrot:'紅蘿蔔',cheese:'起司',steak:'牛排',lettuce:'高麗菜',bun:'白饅頭'};
@@ -185,7 +186,10 @@ const shielded=()=>me.sat>0&&(ci==1||ci==4||ci==7)||[...net.peers.values()].some
 // 房主計算技能對動物的影響
 function shove(h,dx,dz,t,run,v=13){h.run=run;const l=Math.hypot(dx,dz)||1;h.sv=[dx/l*v,dz/l*v,.4];h.stun=h.hard=Math.max(h.stun||0,t);h.gx=null}
 function skHit(p,sk){const c=sk[1],yaw=+sk[2]||0,a=Math.sin(yaw),b=Math.cos(yaw);for(let i=0;i<20;i++){const h=H[i];if(!h.on)continue;const dx=h.x-p.x,dz=h.z-p.z,d=Math.hypot(dx,dz);if(c==9&&d<4.6&&BAD.includes(i))shove(h,dx,dz,1,1.5,15);if(c==8&&d<5.5&&BAD.includes(i))shove(h,dx,dz,1.5,3,9);if(c==2&&d<14){if(i<6){if(!h.by&&!flag('h'+i))h.herd=2.4}else if(BAD.includes(i))shove(h,dx,dz,1,6);else if(i>13&&i<18)h.stun=3}if(c==6){if(BAD.includes(i)&&d<12&&(d<2||(dx*a+dz*b)/d>.55))shove(h,dx,dz,2,4,17);if(i==19&&Math.abs(dz)<18)h.cool=Math.max(h.cool,2.5)}}}
-$('skt').replaceChildren(...SKL.map((k,i)=>{const d=document.createElement('div'),b=document.createElement('b'),t=document.createElement('span'),e=document.createElement('i');b.textContent=`${CH[i][1]}｜${k[0]}【${KIND[i]}】`;t.textContent=k[4];e.textContent=`${k[5]}｜冷卻 ${k[2]} 秒`;d.append(b,t,e);return d}));
+const skRow=i=>{const k=SKL[i],d=document.createElement('div');d.className='skr';const pic=document.createElement('i');pic.style.backgroundImage=`url(${thumbs[i]})`;const b=document.createElement('b');b.textContent=`${CH[i][1]}・${k[0]}`;const t=document.createElement('span');t.textContent=k[4];const e=document.createElement('em');e.textContent=`${k[5]}｜冷卻 ${k[2]} 秒`;d.append(pic,b,t,e);return d};
+$('skt').parentElement.addEventListener('toggle',()=>$('skt').replaceChildren(...SKL.map((_,i)=>skRow(i))));
+$('skb').onclick=()=>{const k=SKL[ci],R=[['技能',k[0]],['效果',k[4]],['時間',k[5]],['冷卻',`${k[2]} 秒`],['平常',CH[ci][2]]];$('skn').textContent=CH[ci][1];$('ski').style.backgroundImage=`url(${thumbs[ci]})`;$('skl').replaceChildren(...R.flatMap(([a,b])=>{const x=document.createElement('dt'),y=document.createElement('dd');x.textContent=a;y.textContent=b;return[x,y]}));$('skd').hidden=false;$('skx').focus()};
+$('skx').onclick=()=>$('skd').hidden=true;$('skd').onclick=e=>{if(e.target===$('skd'))$('skd').hidden=true};
 // ==== 測試用跳關 開始（之後要刪：這一段、index.html 的 #tst 區塊）====
 function jumpTo(z){const f={};for(let i=0;i<z;i++)f['d'+i]=1;G={ep:G.ep+1,f,r:{},tm:{}};newRun();$('en').hidden=true;gen();resetMe(z);curZ=-1;if(solo_)store.set('solo',{G,age,z});setModal(false);$('mn').hidden=true;sub(`測試：跳到第 ${z+1} 關 ${ZONES[z].n}`,3)}
 document.querySelectorAll('#tst button').forEach((b,i)=>b.onclick=()=>jumpTo(i));
@@ -344,7 +348,7 @@ function world(dt){const z=zoneAt(me.z);for(let i=0;i<5;i++)zg[i].g.visible=me.z
   if(me.win&&rnd()<dt*2.2){const x=(rnd()-.5)*26,zz=A.fin[1]+(rnd()-.5)*20;confetti(x,9+rnd()*6,zz,40,11);sfx.boom([x,zz])}}
 function camera(dt){shake=Math.max(0,shake-dt);me.squ=Math.max(0,(me.squ||0)-dt);const k=Math.min(1,me.spd/5),b=Math.sin(bob)*.05*k,b2=Math.cos(bob/2)*.035*k;const dz_=me.dance>0?Math.abs(Math.sin(clock*6))*.16:0;camY=damp(camY,(opt.eye+dz_)*mySize()+(me.ride?1.15*me.ride.a.s:0)-me.squ*.9,18,dt);cam.position.set(me.x-Math.cos(me.yaw)*b2,me.y+camY+b,me.z+Math.sin(me.yaw)*b2);const q=shake*.05,sp=me.spin>0?(1-me.spin/1.15)*6.283:0;cam.rotation.set(me.pitch+(rnd()-.5)*q,me.yaw+Math.PI,sp+(rnd()-.5)*q+(me.fx=='rev'?Math.sin(clock*2.2)*.12:0)+(me.dance>0?Math.sin(clock*6)*.05:0));
   hands.visible=!me.win&&!me.held;const run=me.spd>5;for(const p of paws){const w=Math.sin(bob+(p.s>0?Math.PI:0)),h=hold||me.gr;p.g.position.set(p.s*(h?.2:.34),-.34+(h?0:run?w*.1:w*.03*k)+(me.ground?0:.12),-.66-(h?0:run?Math.max(0,w)*.14:0));p.g.rotation.set(h?-.5:-.95+(run?w*.5:0),0,p.s*(h?.5:.12))}if(hold){hold.position.y=(me.cy>=0?-.43:-.3)+Math.abs(b)*.4;if(hold.pose)hold.pose('run',clock)}}
-function menuCam(dt){const w=innerWidth>760;if(!w)cam.setViewOffset(innerWidth,innerHeight,0,innerHeight*.13,innerWidth,innerHeight);else if(cam.view?.enabled)cam.clearViewOffset();cam.position.set(w?-1.7:0,1.5,1.4);cam.rotation.set(w?.02:-.06,Math.PI,0);hands.visible=false;show.position.set(w?-2.5:0,0,5.3);if(!w)show.position.y=.1;show.rotation.y=Math.PI+Math.sin(clock*.8)*.35;show.pose?.('dance',clock)}
+function menuCam(dt){const w=innerWidth>760;if(!w)cam.setViewOffset(innerWidth,innerHeight,0,innerHeight*.185,innerWidth,innerHeight);else if(cam.view?.enabled)cam.clearViewOffset();cam.position.set(w?-1.7:0,1.5,1.4);cam.rotation.set(w?.02:-.06,Math.PI,0);hands.visible=false;show.position.set(w?-2.5:0,0,5.3);if(!w)show.position.y=.1;show.rotation.y=Math.PI+Math.sin(clock*.8)*.35;show.pose?.('dance',clock)}
 
 // ---------- 主迴圈 ----------
 let last=0,auto=true,fA=0,fN=0,show=new THREE.Group();
@@ -400,7 +404,7 @@ const newCode=()=>String(1000+Math.floor(rnd()*9000));$('mk').onclick=()=>online
 $('cp').onclick=async()=>{const u=location.href.split('#')[0]+'#room-'+code;try{await navigator.clipboard.writeText(u);$('cp').textContent='複製好了，貼給朋友吧'}catch(e){$('rc').textContent='把這個網址傳給朋友：'+u}setTimeout(()=>$('cp').textContent='複製邀請連結',2500)};$('jn').onclick=()=>{const c=$('cd').value.trim();if(!/^\d{4}$/.test(c)){$('net').textContent='房號是 4 個數字。';$('cd').focus();return}online(c)};
 $('so').onclick=()=>{pref();solo_=true;code=String(rnd()).slice(2,8);G={ep:0,f:{},r:{}};store.set('scode',code);start(0)};$('ct').onclick=()=>{const s=store.get('solo',null);pref();solo_=true;code=store.get('scode','1');G={ep:s.G.ep|0,f:s.G.f||{},r:s.G.r||{},tm:s.G.tm||{}};start(clamp(s.z|0,0,4))};
 function settings(el){el.className='set';const row=(t,i)=>{const l=document.createElement('label');l.append(t,i);el.append(l)},rg=(k,a,b,t,f)=>{const i=document.createElement('input');i.type='range';i.min=a;i.max=b;i.step=.05;i.value=opt[k];i.oninput=()=>{opt[k]=+i.value;f?.();store.set('opt',opt)};row(t,i)},ck=(k,t,f)=>{const i=document.createElement('input');i.type='checkbox';i.checked=opt[k];i.onchange=()=>{opt[k]=i.checked;f?.();store.set('opt',opt)};row(t,i)};rg('sens',.3,2.5,'視角靈敏度');rg('eye',1,2.1,'視角高度');rg('vol',0,1,'音量',()=>au.setVol(opt.vol));rg('mus',0,1,'配樂',()=>au.st.music=opt.mus);ck('tts','旁白和喊話',()=>au.opt.tts=opt.tts);{const s=document.createElement('select');['活潑女生','溫柔女生','陽光男生'].forEach((t,i)=>s.add(new Option(t,i)));s.value=opt.nar;s.onchange=()=>{opt.nar=+s.value;store.set('opt',opt);document.querySelectorAll('.set select').forEach(e=>e.value=opt.nar);au.init();au.narrator(opt.nar,true)};row('旁白聲音（換了會試聽）',s)}ck('hi','高畫質（影子）',size)}settings($('set1'));settings($('set2'));
-function choose(i){ci=i;[...$('chs').children].forEach((x,j)=>x.setAttribute('aria-pressed',j===i));{const a=document.createElement('b'),b=document.createElement('span');a.textContent=`【${KIND[i]}】${SKL[i][0]}：${SKL[i][4]}`;b.textContent=`${SKL[i][5]}｜冷卻 ${SKL[i][2]} 秒`;const c=document.createElement('span');c.textContent=`優勢：${CH[i][2]}`;$('chd').replaceChildren(a,b,c)}scene.remove(show);show=hero(CH[i][0],PC[0]);scene.add(show)}
+function choose(i){ci=i;[...$('chs').children].forEach((x,j)=>x.setAttribute('aria-pressed',j===i));$('chd').textContent=CH[i][3];scene.remove(show);show=hero(CH[i][0],PC[0]);scene.add(show)}
 async function boot(){const pr=(p,t)=>{$('lb').style.width=p*100+'%';$('lt').textContent=t};size();pr(.05,'正在煮珍珠');const nr=net.init();await texReady();await build(pr);crowd=new Crowd(scene,300);code='menu';gen();populate();
   const me0=store.get('me',{});$('nm').value=me0.n||'';const ts=new THREE.Scene();ts.background=new THREE.Color(0xffe27a);ts.add(new THREE.HemisphereLight(0xffffff,0xffd890,2.6));const dl=new THREE.DirectionalLight(0xffffff,2);dl.position.set(1,3,3);ts.add(dl);const tc=new THREE.PerspectiveCamera(30,1,.1,20);tc.position.set(1.1,1.35,3.4);tc.lookAt(0,.68,0);R.setPixelRatio(1);R.setSize(150,150,false);CH.forEach(([sp,n],i)=>{const a=hero(sp,PC[i]);ts.add(a);let u='';try{R.render(ts,tc);R.render(ts,tc);u=R.domElement.toDataURL('image/jpeg',.88)}catch(e){}ts.remove(a);const b=document.createElement('button');b.style.backgroundImage=`url(${u})`;thumbs[i]=u;if(i==7)for(const q of['monkey','hog']){const m=solo(q);ts.add(m);try{R.render(ts,tc);thumbs[q]=R.domElement.toDataURL('image/jpeg',.88)}catch(e){}ts.remove(m)}const s=document.createElement('span');s.textContent=n;b.append(s);b.onclick=()=>choose(i);$('chs').append(b)});choose(clamp(me0.c|0,0,7));size();
   {const h=location.hash.match(/^#room-(\d{4})$/);if(h){$('cd').value=h[1];$('mk').classList.add('s');$('jn').classList.remove('s');$('jn').textContent='加入朋友'}}$('load').hidden=true;$('form').hidden=false;contBtn();$('mk').disabled=$('jn').disabled=true;nr.then(ok=>{$('mk').disabled=$('jn').disabled=!ok;$('net').textContent=ok?'一間房最多 8 個人。':'這個畫面沒辦法連線，先一個人玩。用 Claude 帳號開啟遊戲頁面就能連線。'});if(auto)requestAnimationFrame(loop)}
