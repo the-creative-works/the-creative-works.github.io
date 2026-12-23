@@ -1,6 +1,6 @@
 // 小鎮模型（頂點色）和動物群（一次畫完所有動物）
-import {THREE,b64,clamp} from './core.js?v=0d36a2b2';
-import {PETTEX,PETS,STATIC,DATA} from './models-data.js?v=0d36a2b2';
+import {THREE,b64,clamp} from './core.js?v=8447f9bc';
+import {PETTEX,PETS,STATIC,DATA} from './models-data.js?v=8447f9bc';
 const bin=b64(DATA).buffer,cache={};const lin=[];for(let i=0;i<256;i++){const c=i/255;lin.push(c<=.04045?c/12.92:((c+.055)/1.055)**2.4)}
 export const vmat=new THREE.MeshLambertMaterial({vertexColors:true});
 export const info=n=>{const m=STATIC[n];return{x0:m[5][0],x1:m[6][0],z0:m[5][2],z1:m[6][2],h:m[6][1]-m[5][1]}};
