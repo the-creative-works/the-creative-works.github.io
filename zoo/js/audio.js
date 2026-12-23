@@ -32,11 +32,13 @@ let bt=0,step=0,duckT=0;const MEL=[[7,-1,4,7,9,-1,7,-1],[5,-1,4,2,0,-1,-1,-1],[4
 function tick(){if(!ready)return;const t=now();if(!st.on){bt=t;return}const fast=st.chase>.3||st.party,sp=fast?.115:.16;if(bt<t-.5)bt=t;while(bt<t+.14){const at=Math.max(0,bt-t),s=step%8,bar=(step>>3)%8,v=st.music*(t<duckT?.35:1),r=CH[bar],up=fast?2:0;
     if(s%4==0)tone(131*2**((r+up)/12)*(s?.75:1),.2,{w:'triangle',v:.3*v,at});if(s%4==2)for(const c of[4,7])tone(262*2**((r+c+up)/12),.08,{w:'square',v:.035*v,at});const m=MEL[bar][s];if(m>=0)tone(523*2**((m+up)/12),.15,{w:'triangle',v:.17*v,at});if(s%2==1)nz(.03,{f:7000,ft:'highpass',v:.07*v,at});if(fast&&s%2==0)tone(120,.1,{to:45,v:.32*v,at});if(fast&&s%4==2)nz(.08,{f:2200,ft:'bandpass',v:.2*v,at});step++;bt+=sp}}
 // ---------- 旁白與喊話：預先錄好的自然人聲 ----------
-import {NARR,SHOUT} from './voice-data.js';
+import {NARR,SHOUT,AWARD} from './voice-data.js';
 const RATE=[1.1,.97,1.04,1.24,.93,1.06,.84,1.1],buf={};let nar=0,cur=null,sh=null;
 const load=f=>buf[f]||(buf[f]=fetch('voice/'+f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).catch(()=>{delete buf[f];return null}));
 function play(b,t,o){const a=ac.createBufferSource();a.buffer=b;a.playbackRate.value=o.rate||1;a.connect(dst(o.pos,o.v,0));a.start(0,t[0],t[1]+.05);return a}
 const duck=s=>{duckT=Math.max(duckT,now()+s)};
-export async function say(k){if(!ready||!opt.tts)return;const id=say.n=(say.n||0)+1,b=await load(`narrator${nar+1}.mp3`),t=NARR[nar][k];if(!b||!t||id!==say.n||!opt.tts)return;try{cur?.stop()}catch(e){}cur=play(b,t,{v:1.15});duck(t[1])}
-export function narrator(i,demo){nar=Math.max(0,Math.min(2,i|0));if(!ready)return;load(`narrator${nar+1}.mp3`);load('shout.mp3');if(demo)say('z4')}
+const find=k=>AWARD[nar][k]?[`award${nar+1}.mp3`,AWARD[nar][k]]:[`narrator${nar+1}.mp3`,NARR[nar][k]];
+export const len=k=>find(k)[1]?.[1]||0;
+export async function say(k){if(!ready||!opt.tts)return;const[f,t]=find(k),id=say.n=(say.n||0)+1,b=await load(f);if(!b||!t||id!==say.n||!opt.tts)return;try{cur?.stop()}catch(e){}cur=play(b,t,{v:1.15});duck(t[1])}
+export function narrator(i,demo){nar=Math.max(0,Math.min(2,i|0));if(!ready)return;load(`narrator${nar+1}.mp3`);load(`award${nar+1}.mp3`);load('shout.mp3');if(demo)say('z4')}
 export async function shout(c,i,pos){if(!ready||!opt.tts)return;const b=await load('shout.mp3'),t=SHOUT[c+'_'+i];if(!b||!t)return;if(!pos)try{sh?.stop()}catch(e){}const a=play(b,t,{v:pos?1.5:1,pos,rate:RATE[c]});if(!pos)sh=a}
