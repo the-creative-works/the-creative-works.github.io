@@ -7,6 +7,7 @@
 <meta name="description" content="可愛 3D 多人大富翁，免登入。打開連結、輸入房號就能一起玩。">
 <meta property="og:title" content="蹦蹦島大富翁"><meta property="og:description" content="可愛 3D 多人大富翁，免登入。打開連結、輸入房號就能一起玩。"><meta property="og:type" content="website"><meta property="og:url" content="https://the-creative-works.github.io/bengbeng/"><meta property="og:image" content="https://the-creative-works.github.io/bengbeng/cover.jpg"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#22c4ee"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<script>(()=>{const V="12240009";window.BB_VER=V;let on=0;const go=async()=>{if(on)return;on=1;try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const n=r.ok?(await r.text()).trim():'';const h=document.querySelector('#home');if(/^\d{8}$/.test(n)&&n!==V&&(!h||!h.hidden)){let t='';try{t=sessionStorage.getItem('bb_up')}catch(e){}if(t!==n){try{sessionStorage.setItem('bb_up',n)}catch(e){}location.replace(location.pathname+'?v='+n+location.hash)}}}catch(e){}on=0};go();document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()})})()</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
 <style>
 :root{color-scheme:light;--ink:#173a6b;--sun:#ffd21f;--sund:#e79a00;--pink:#ff3f80;--pinkd:#c81e5b;--sky:#16b9e8;--lime:#22c55e;--limed:#128a3e}
@@ -62,7 +63,7 @@ h1{margin:0;line-height:0;text-align:center}.ttl{width:min(56vw,330px);height:au
 h2{margin:0;font-weight:400;font-size:24px;line-height:1.2}p{margin:0}
 #home{align-content:space-between}
 #home h1{padding-top:4px;align-self:start}
-#sets{margin-bottom:8px}#sets button{padding:4px 2px}#chs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#chs span{display:block;font-size:13px;line-height:1.3}
+#ver:empty{display:none}#sets{margin-bottom:8px}#sets button{padding:4px 2px}#chs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#chs span{display:block;font-size:13px;line-height:1.3}
 #chs button{background:#e4f7ff;border:3px solid transparent;border-radius:16px;padding:2px;min-height:54px}
 #chs button[aria-pressed=true]{background:var(--sun);border-color:var(--ink)}
 #chs img{width:58px;max-width:100%;margin:0 auto;display:block;aspect-ratio:1;object-fit:contain}
@@ -108,7 +109,7 @@ input{width:100%;min-height:48px;border:3px solid #9bdcf5;border-radius:16px;pad
  <input id="name" maxlength="8" placeholder="你的名字" aria-label="你的名字" autocomplete="off">
  <div class="row"><button class="b p" id="bNew">開房間</button><button class="b" id="bAI">跟電腦玩</button></div>
  <div class="row" style="flex-wrap:nowrap"><input id="code" inputmode="numeric" maxlength="4" placeholder="4 位數房號" aria-label="房號" autocomplete="off"><button class="b g" id="bJoin" style="flex:0 0 84px">加入</button></div><div class="row"><button class="b w s" id="bLoad">讀取存檔</button><button class="b w s" id="bRule">玩法</button></div>
- <button class="b w s" id="bBack" hidden>回到上一局</button><div class="seg" id="ink" role="group" aria-label="畫風"><button data-v="0">無框</button><button data-v="1">柔和描線</button></div>
+ <button class="b w s" id="bBack" hidden>回到上一局</button><div class="seg" id="ink" role="group" aria-label="畫風"><button data-v="0">無框</button><button data-v="1">柔和描線</button></div><p id="ver" class="small" style="text-align:center;margin-top:-4px"></p>
 </div></div>
 <div id="lobby" class="ov" hidden><div class="box"></div></div>
 <div id="sheet" class="ov" hidden role="dialog"><div class="box"></div></div>
@@ -123,7 +124,7 @@ const MAPS=[
 L('貓掌街',900,1),L('狗狗丘',1000,1),K('shop','卡片舖'),L('兔兔村',1100,1),K('chance','機會盒'),L('蘑菇林',1200,2),L('蜂蜜谷',1300,2),K('wheel','大轉盤'),
 L('松果鎮',1400,2),K('tax','國稅局'),L('雲朵港',1500,3),L('彩虹橋',1600,3),K('air','機場'),
 L('星星塔',1700,3),K('gift','送卡片'),L('月光城',1900,4),K('chance','機會盒'),L('珍珠宮',2000,4),K('shop','卡片舖'),L('極光堡',2200,4)]},
-{hide:1,n:'龜山後街',s:'桃園在地街區，32 格',lb:[21,20,19,18],T:[K('start','後街口'),
+{hide:1,n:'龜山後街（舊版）',s:'桃園在地街區，32 格',lb:[21,20,19,18],T:[K('start','後街口'),
 Z('曹記小吃',600,0,'bowl','曹記傳統美食','後街三十年老店，滷肉飯、肉羹、粄條、肉圓都有。'),Z('甜不辣',700,0,'oden','無名甜不辣肉圓','沒有店名的在地老味道，甜不辣和肉圓是招牌。'),K('chance','機會盒'),
 Z('後街燒餅',750,0,'bing','後街燒餅','剛出爐的蔥燒餅，蔥給得很大方。'),Z('蛋包飯',800,0,'omu','龜山無名蛋包飯','中興路上的無名蛋包飯，學生的好朋友。'),K('hosp','長庚醫院'),
 Z('北一水餃',900,1,'dump','北一水餃','有特別的咖哩口味水餃。'),Z('辣食堂',950,1,'chili','辣食堂','剝皮辣椒麵和紅油抄手麵，越吃越過癮。'),K('shop','雜貨店'),
@@ -164,7 +165,7 @@ const C={
  rich:{n:'均富卡',g:0,$:900,d:'所有人的現金加起來，平均分給每個人。'}};
 const CK=Object.keys(C), rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)];
 const HAND=6;
-const newRoom=(code,host)=>({gid:Math.random().toString(36).slice(2,9),code,host,map:0,seq:0,en:0,phase:'lobby',max:20,round:1,turn:0,step:{k:'roll'},ps:[],lands:{},bombs:{},blocks:{},ev:[],at:Date.now()});
+const newRoom=(code,host)=>({gid:Math.random().toString(36).slice(2,9),code,host,map:2,seq:0,en:0,phase:'lobby',max:20,round:1,turn:0,step:{k:'roll'},ps:[],lands:{},bombs:{},blocks:{},ev:[],at:Date.now()});
 const landVal=(S,i)=>Math.round(T[i].p*(1+.5*S.lands[i].l));
 const buyCost=(p,i)=>Math.round(T[i].p);
 const buildCost=(p,i)=>Math.round(T[i].p*.5);
@@ -967,7 +968,7 @@ async function resume(){const s=ls('bb_s');if(!s)return;
  if(s.mode=='db')return start('join',s.code);if(s.mode=='peer'&&!s.host)return start('join',s.code);
  try{if(s.mode=='peer'){toast('把房間開回來…');net=await netHost(s.code)}else net=netLocal();S=null;got(s.S)}catch(e){net=null;toast('房間開不回來，請重開一間')}}
 function quit(){if(net){if(S&&(S.phase=='play'||S.phase=='wait')&&net.mode!='local')net.act({t:'leave'}).catch(()=>{});const n=net;setTimeout(()=>n.stop(),400)}net=null;if(!S||S.phase!='play')ls('bb_s',null);S=null;shown=null;sel=null;clearMarks();closeSheet();dice.forEach(d=>SC.remove(d));dice=[];funOpen=0;logOpen=0;home()}
-function home(){show('home');zoom=0;Q('#bBack').hidden=!ls('bb_s');homeS()}
+function home(){show('home');if(window.BB_VER)Q('#ver').textContent='版本 '+BB_VER.replace(/(..)(..)(..)(..)/,'$1/$2 $3:$4');zoom=0;Q('#bBack').hidden=!ls('bb_s');homeS()}
 function homeS(){setWorld(0);const b=myCh-myCh%4,L={1:3,4:2,6:1,7:3,9:2,11:1,12:3,14:1,16:3,17:2,19:3,21:2,23:3,25:2},lands={};Object.keys(L).forEach((i,j)=>lands[i]={o:j%4,l:L[i]});sync({phase:'home',ps:[0,1,2,3].map(c=>({ch:b+c,pos:17-c})),lands,bombs:{},blocks:{}});toks.forEach((k,j)=>k&&(k.on=b+j==myCh));lobbyCam();fit()}
 /* ===== 暫停、存檔、續玩 ===== */
 function menu(){sheet('<h2>暫停與設定</h2>',B('存檔','p',saveNow),B('存檔紀錄','',()=>savesSheet(1)),S.phase=='play'&&!S.paused?B('暫停遊戲','w',()=>{closeSheet();act({t:'pause',v:1})}):'',B(ls('bb_fast')?'動畫速度：快':'動畫速度：正常','w',e=>{const f=ls('bb_fast')?0:1;ls('bb_fast',f);e.target.textContent=f?'動畫速度：快':'動畫速度：正常'}),B(ls('bb_mute')?'別人的噪音：關':'別人的噪音：開','w',e=>{const f=ls('bb_mute')?0:1;ls('bb_mute',f);e.target.textContent=f?'別人的噪音：關':'別人的噪音：開'}),B('玩法和卡片','w',rules),B('回到遊戲','g',closeSheet),B('離開遊戲','w s',()=>{const s=sheet('<h2>要離開嗎？</h2><p>先存檔的話，之後可以從這個進度繼續。</p>');s.append(B('存檔後離開','p',async()=>{if(await saveNow(1))quit()}),B('直接離開','w s',quit),B('回到遊戲','g s',closeSheet))}))}
