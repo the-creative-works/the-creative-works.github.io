@@ -18,6 +18,12 @@ const AN={
   pig:p=>{for(let i=0;i<3;i++){tone(190+i*20,.12,{to:120,w:'sawtooth',v:.24,pos:p,at:i*.15});nz(.1,{f:700,ft:'bandpass',q:4,v:.3,pos:p,at:i*.15})}},elephant:p=>{tone(330,.75,{to:640,w:'sawtooth',v:.24,pos:p,a:.05});tone(338,.7,{to:655,w:'square',v:.08,pos:p})},
   monkey:p=>{for(let i=0;i<4;i++)tone(700+i*90,.09,{to:1300,w:'triangle',v:.2,pos:p,at:i*.12})},penguin:p=>{tone(420,.3,{to:330,w:'square',v:.1,pos:p});tone(430,.35,{to:300,w:'square',v:.1,pos:p,at:.3})},bunny:p=>{tone(1200,.08,{to:1800,v:.15,pos:p});tone(1500,.1,{to:2100,v:.15,pos:p,at:.12})},
   lion:p=>{tone(110,.9,{to:70,w:'sawtooth',v:.4,pos:p,a:.1});nz(.9,{f:500,to:200,v:.3,pos:p})},bee:p=>tone(210,.3,{to:250,w:'sawtooth',v:.07,pos:p})};AN.tiger=AN.lion;AN.hog=AN.pig;AN.fox=AN.dog;AN.parrot=AN.chick;AN.polar=AN.lion;
+// 豬叫：用聲帶脈衝＋鼻腔共鳴直接算出波形。sq=true 會先哼兩聲再尖叫
+const pigB={};function pigBuf(sq){if(pigB[sq])return pigB[sq];const R=ac.sampleRate,L=sq?1.25:.42,b=ac.createBuffer(1,R*L|0,R),d=b.getChannelData(0),seg=sq?[[0,.17,0],[.21,.17,0],[.42,.8,1]]:[[0,.17,0],[.2,.19,0]];
+  for(const[s0,len,scr]of seg){let ph=0,z=[0,0,0,0,0,0];const F=scr?[[1150,9,1],[2500,10,.75],[3700,9,.4]]:[[430,5,1],[1080,7,.8],[2350,8,.35]];for(let i=0;i<len*R;i++){const t=i/R,u=t/len,f0=scr?620+520*Math.sin(Math.PI*Math.min(1,u*1.25))+38*Math.sin(t*2*Math.PI*27)-180*u:105+70*Math.sin(Math.PI*u)+(Math.random()-.5)*46;ph+=f0/R;const p=ph%1,am=scr?.72+.28*Math.sin(t*2*Math.PI*34):.55+.45*Math.sign(Math.sin(t*2*Math.PI*46))*.9;let x=((p<.35?Math.sin(p/.35*Math.PI):-.25)+(Math.random()-.5)*(scr?.35:.9))*am;let y=0;F.forEach(([f,q,g],k)=>{const w=2*Math.PI*f/R,r=1-w/(2*q),o=x*(1-r)*2+2*r*Math.cos(w)*z[k*2]-r*r*z[k*2+1];z[k*2+1]=z[k*2];z[k*2]=o;y+=o*g});const e=Math.min(1,u*14)*Math.min(1,(1-u)*(scr?5:7));const j=(s0*R+i)|0;if(j<d.length)d[j]+=y*e}}
+  let m=0;for(const v of d)m=Math.max(m,Math.abs(v));for(let i=0;i<d.length;i++)d[i]=Math.tanh(d[i]/m*1.9)*.95;return pigB[sq]=b}
+export function pig(pos,sq=false,v=.85){if(!ready)return;const a=ac.createBufferSource();a.buffer=pigBuf(sq);a.playbackRate.value=.95+Math.random()*.12;a.connect(dst(pos,v,.6));a.start()}
+AN.pig=p=>pig(p,false,.5);AN.hog=p=>{if(!ready)return;pig(p,false,.55)};
 export const cry=(sp,p)=>ready&&(AN[sp]||AN.bunny)(p);
 export const sfx={
   step(k,pos,v=.08){if(k==1)nz(.16,{f:1400,to:400,v:v*2,pos,ft:'bandpass'});else nz(.05,{f:k?900:500,v,pos})},ding(){[880,1174,1568].forEach((f,i)=>tone(f,.4,{v:.16,at:i*.08}))},big(){[523,659,784,1046,1318,1568].forEach((f,i)=>tone(f,.7,{v:.16,w:'triangle',at:i*.09}))},
@@ -32,7 +38,7 @@ let bt=0,step=0,duckT=0;const MEL=[[7,-1,4,7,9,-1,7,-1],[5,-1,4,2,0,-1,-1,-1],[4
 function tick(){if(!ready)return;const t=now();if(!st.on){bt=t;return}const fast=st.chase>.3||st.party,sp=fast?.115:.16;if(bt<t-.5)bt=t;while(bt<t+.14){const at=Math.max(0,bt-t),s=step%8,bar=(step>>3)%8,v=st.music*(t<duckT?.35:1),r=CH[bar],up=fast?2:0;
     if(s%4==0)tone(131*2**((r+up)/12)*(s?.75:1),.2,{w:'triangle',v:.3*v,at});if(s%4==2)for(const c of[4,7])tone(262*2**((r+c+up)/12),.08,{w:'square',v:.035*v,at});const m=MEL[bar][s];if(m>=0)tone(523*2**((m+up)/12),.15,{w:'triangle',v:.17*v,at});if(s%2==1)nz(.03,{f:7000,ft:'highpass',v:.07*v,at});if(fast&&s%2==0)tone(120,.1,{to:45,v:.32*v,at});if(fast&&s%4==2)nz(.08,{f:2200,ft:'bandpass',v:.2*v,at});step++;bt+=sp}}
 // ---------- 旁白與喊話：預先錄好的自然人聲 ----------
-import {NARR,SHOUT,AWARD} from './voice-data.js?v=bbc7c67a';
+import {NARR,SHOUT,AWARD} from './voice-data.js?v=2890b180';
 const RATE=[1.1,.97,1.04,1.24,.93,1.06,.84,1.1],buf={};let nar=0,cur=null,sh=null;
 const load=f=>buf[f]||(buf[f]=fetch('voice/'+f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).catch(()=>{delete buf[f];return null}));
 function play(b,t,o){const a=ac.createBufferSource();a.buffer=b;a.playbackRate.value=o.rate||1;a.connect(dst(o.pos,o.v,0));a.start(0,t[0],t[1]+.05);return a}
