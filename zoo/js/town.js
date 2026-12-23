@@ -1,9 +1,9 @@
 // 動物小鎮地圖：農場、市集、公園、舞台、大街
-import {THREE,MOBILE,rng,pick,lam,glow,tex,noise,label,kitGeo,kitMat,kitInfo,Boxes,Phys,Nav,FONT,E,S,B,C} from './core.js?v=1463bb51';
-import {geo,info,vmat} from './models.js?v=1463bb51';
+import {THREE,MOBILE,rng,pick,lam,glow,tex,noise,label,kitGeo,kitMat,kitInfo,Boxes,Phys,Nav,FONT,E,S,B,C} from './core.js?v=805d41ca';
+import {geo,info,vmat} from './models.js?v=805d41ca';
 export const ZONES=[{n:'雞飛狗跳農場',sub:'第 1 區｜小雞又越獄了',z0:0,z1:60},{n:'肚子餓市集',sub:'第 2 區｜客人很餓，猴子更餓',z0:70,z1:130},{n:'喬位子公園',sub:'第 3 區｜每隻動物都有自己的位子',z0:140,z1:200},{n:'五音不全合唱團',sub:'第 4 區｜主唱到處亂跑',z0:210,z1:270},{n:'全鎮大暴走',sub:'最後一區｜先跑再說',z0:280,z1:450}].map(z=>({...z,start:[0,z.z0-(z.z0?5:-3)],h:60}));
 export const phys=new Phys(),root=new THREE.Group(),zg=[],nav=[];
-export const A={coins:[],bounce:[],doors:[],spin:[],bananas:[],homes:[],plates:[],stalls:[],seats:[],cars:[],lamps:[]};
+export const A={coins:[],bounce:[],doors:[],spin:[],bananas:[],homes:[],plates:[],stalls:[],seats:[],cars:[],lamps:[],hur:[]};
 const ROOF=[0xff6b5e,0xffb52e,0x3fa7f0,0xff86b3,0x35b98a,0x9a7bff];const M={};
 function mats(){const r=rng(3);
   M.grass=lam(0xffffff,{map:tex(512,512,(g,w,h)=>{g.fillStyle='#8ccf62';g.fillRect(0,0,w,h);for(let i=0;i<60;i++){g.globalAlpha=.12;g.fillStyle=r()<.5?'#a6dd7c':'#74bb50';g.beginPath();g.ellipse(r()*w,r()*h,20+r()*50,14+r()*30,r()*3,0,7);g.fill()}g.globalAlpha=.5;for(let i=0;i<2600;i++){g.strokeStyle=['#76bd52','#a8dc7e','#68ad48'][i%3];g.lineWidth=2;const x=r()*w,y=r()*h;g.beginPath();g.moveTo(x,y);g.lineTo(x+(r()-.5)*5,y-5-r()*7);g.stroke()}g.globalAlpha=1;for(let i=0;i<34;i++){g.fillStyle=['#fff','#ffe45c','#ffb3d1'][i%3];const x=r()*w,y=r()*h;for(let k=0;k<5;k++){g.beginPath();g.arc(x+Math.cos(k*1.26)*4,y+Math.sin(k*1.26)*4,3,0,7);g.fill()}}})});
@@ -12,7 +12,7 @@ function mats(){const r=rng(3);
   M.cap=lam(0xff6b5e);M.white=lam(0xffffff);M.wood=lam(0xb87843);M.dark=lam(0x34415c);M.water=new THREE.MeshPhongMaterial({color:0x4fc3f0,shininess:120,specular:0xffffff,transparent:true,opacity:.85});M.hedge=lam(0x62b04e);M.c=[0xff6b5e,0x3f8dff,0xffc928,0x35c26b,0xff86b3,0x9a7bff].map(c=>lam(c))}
 class Zone{constructor(){this.g=new THREE.Group();root.add(this.g);this.b=new Map();this.i=new Map();this.k=new Map()}
   box(m,x0,y0,z0,x1,y1,z1,o={}){if(o.show!==false)(this.b.get(m)||this.b.set(m,new Boxes()).get(m)).add(x0,y0,z0,x1,y1,z1,o.ts||3,o.skip);if(o.solid!==false)return phys.add({x0,y0,z0,x1,y1,z1})}
-  put(n,x,z,ry=0,s=1,o={}){const kit=o.kit,k=kit?kitInfo(n):info(n),key=n+'|'+(o.roof||'');const L=kit?this.k:this.i;(L.get(key)||L.set(key,[]).get(key)).push(new THREE.Matrix4().compose(new THREE.Vector3(x,o.y||0,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,ry,0)),new THREE.Vector3(s,s*(o.sy||1),s)));
+  put(n,x,z,ry=0,s=1,o={}){const kit=o.kit,k=kit?kitInfo(n):info(n),key=n+'|'+(o.roof||'');const L=kit?this.k:this.i;(o.arr||L.get(key)||L.set(key,[]).get(key)).push(new THREE.Matrix4().compose(new THREE.Vector3(x,o.y||0,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,ry,0)),new THREE.Vector3(s,s*(o.sy||1),s)));
     if(o.solid!==false){const c=Math.abs(Math.cos(ry)),q=Math.abs(Math.sin(ry)),f=o.fit||1,hx=(k.x1-k.x0)/2*s*f,hz=(k.z1-k.z0)/2*s*f,ax=(k.x1+k.x0)/2*s,az=(k.z1+k.z0)/2*s,cx=x+ax*Math.cos(ry)+az*Math.sin(ry),cz=z-ax*Math.sin(ry)+az*Math.cos(ry),X=hx*c+hz*q,Z=hx*q+hz*c;return phys.add({x0:cx-X,x1:cx+X,z0:cz-Z,z1:cz+Z,y0:o.y||0,y1:(o.y||0)+k.h*s*(o.hh||1)})}}
   add(m,x,y,z){m.position.set(x,y,z);this.g.add(m);return m}
   sign(t,x,y,z,ry,w,h,o={}){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshLambertMaterial({map:label(t,{w:512,h:Math.round(512*h/w),bg:'#fff',fg:'#23324a',size:64,border:'#ff6b5e',...o}),emissive:0xffffff,emissiveIntensity:.12,side:THREE.DoubleSide}));m.rotation.y=ry;return this.add(m,x,y,z)}
@@ -72,7 +72,7 @@ function stage(){const Z=new Zone(),r=rng(14);Z.z=ZONES[3];const{z0,z1}=Z.z;shel
 function street(){const Z=new Zone(),r=rng(15);Z.z=ZONES[4];const{z0,z1}=Z.z;const X=7.5;seal(Z,z0);Z.box(M.grass,-60,-.4,z0-5,60,0,z1+60,{ts:9,solid:false,skip:'y-'});Z.box(M.road,-X,-.02,z0-6,X,.02,z1+46,{ts:4,solid:false,skip:'x+x-z+z-y-'});
   for(const s of[-1,1]){phys.add({x0:s<0?-X-2:X,x1:s<0?-X:X+2,y0:0,y1:60,z0:z0-10,z1:z1});for(let z=z0+3;z<z1;z+=8.4){house(Z,r,s*(X+4.2),z,-s*Math.PI/2,null,1);if(r()<.6)tree(Z,r,s*(X+11),z+3,2.6)}for(let z=z0+7;z<z1;z+=8.4)Z.put(pick(r,['Barrel','Crate','Bush_1','Flowers']),s*(X-.5),z,r()*6,1.8,{solid:false})}
   A.gates=[z0+45,z0+95,z0+143];let last='';for(let z=z0+18;z<z1-10;z+=8.5){if(A.gates.some(g=>Math.abs(g-z)<6))continue;const t=last=='low'?pick(r,['L','R','mid']):pick(r,['low','low','L','R','mid']);last=t;
-    if(t=='low')for(let i=0;i<8;i++)Z.put('Fence',-X+.95+i*1.9,z,0,1,{fit:1,hh:.92});else if(t=='mid')Z.put('Cart',0,z,1.57,2.1,{fit:.8});else{const s=t=='L'?-1:1;Z.put('Cart',s*5,z,1.57,2.2,{fit:.8});Z.put('Bags',s*2.4,z,0,2.4);Z.put('crate_tomatoes',s*3.2,z+1.4,0,.7,{kit:1})}}
+    if(t=='low'){const arr=[],cs=[];for(let i=0;i<8;i++)cs.push(Z.put('Fence',-X+.95+i*1.9,z,0,1,{fit:1,hh:.92,arr}));const im=new THREE.InstancedMesh(geo('Fence'),vmat,8);arr.forEach((m,i)=>im.setMatrixAt(i,m));im.castShadow=im.receiveShadow=true;im.computeBoundingSphere();Z.g.add(im);A.hur.push({z,cs,arr,im})}else if(t=='mid')Z.put('Cart',0,z,1.57,2.1,{fit:.8});else{const s=t=='L'?-1:1;Z.put('Cart',s*5,z,1.57,2.2,{fit:.8});Z.put('Bags',s*2.4,z,0,2.4);Z.put('crate_tomatoes',s*3.2,z+1.4,0,.7,{kit:1})}}
   for(let k=0;k<11;k++){const a=z0+10+k*15;for(let i=0;i<=8;i++){const t=Z.add(new THREE.Mesh(new THREE.ConeGeometry(.42,.8,3),M.c[(i+k)%6]),-7+i*1.75,7-Math.sin(i/8*Math.PI)*1.3,a);t.rotation.x=Math.PI}}
   // 終點廣場
   Z.sign('終點',0,6.4,z1,Math.PI,9,2.2,{bg:'#ffd23f',size:200,border:'#23324a'});for(const s of[-1,1])Z.box(M.c[1],s*5-.3,0,z1-.3,s*5+.3,7.6,z1+.3);phys.add({x0:-30,x1:30,z0:z1+42,z1:z1+44,y0:0,y1:60});for(const s of[-1,1])phys.add({x0:s<0?-22:20,x1:s<0?-20:22,z0:z1,z1:z1+44,y0:0,y1:60}),phys.add({x0:s<0?-22:X,x1:s<0?-X:22,z0:z1-1,z1:z1+1,y0:0,y1:60});
