@@ -25,7 +25,7 @@ input[type=text]{background:#fff;border:2px solid var(--k);border-radius:13px;pa
 .row{display:grid;grid-template-columns:1fr 1fr;gap:9px}#net{font-size:14px;margin:0;text-align:center}details{font-size:15px;font-weight:500}summary{cursor:pointer;font-weight:900;min-height:32px}details p{margin:4px 0}
 @media(max-width:760px){#menu .in{margin:0;width:100%;padding:48vh 12px 16px;align-content:start}#menu h1{position:absolute;top:10px;left:0;right:0}#menu h1 img{width:min(56vw,30vh)}#chs{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}#chs button{aspect-ratio:1/1.35;background-size:auto 72%;background-position:center top;background-repeat:no-repeat}#chs span{font-size:13px}}
 </style>
-<main id="menu"><div class="in"><h1><img src="logo.svg?v=d79bac3d" alt="動物小鎮大暴走" width="880" height="640"></h1><div class="cd">
+<main id="menu"><div class="in"><h1><img src="logo.svg?v=f7d8c492" alt="動物小鎮大暴走" width="880" height="640"></h1><div class="cd">
 <div id="load"><span id="lt">正在煮珍珠</span><i><b id="lb"></b></i></div>
 <div id="form" hidden style="display:grid;gap:11px">
 <div id="chs" role="group" aria-label="選動物"></div><div id="chd"></div>
@@ -34,7 +34,7 @@ input[type=text]{background:#fff;border:2px solid var(--k);border-radius:13px;pa
 <div class="row"><input type="text" id="cd" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="4 位房號" aria-label="房號"><button class="btn s" id="jn">加入房間</button></div>
 <div class="row"><button class="btn s" id="so">一個人玩</button><button class="btn s" id="ct" hidden>繼續</button></div>
 <p id="net">正在確認連線功能…</p>
-<details><summary>怎麼玩</summary><p>手機：左邊搖桿移動（推到底是跑），右邊滑動看四周。</p><p>電腦：WASD 移動、滑鼠看、Shift 跑、空白鍵跳、E 互動、左鍵丟香蕉、F 叫一聲、T 喊話、Esc 選單。</p><p>踩動物的頭和乾草堆會彈很高。叫一聲，附近的動物會愣住。丟香蕉可以引開搗蛋鬼。朋友可以抱起來丟出去。</p><p>路上的神秘珍奶喝了會隨機變身。靠近居民可以騎上去。喊話裡有「跳舞」，兩個人一起跳有獎勵。</p></details>
+<details><summary>怎麼玩</summary><p>手機：左邊搖桿移動（推到底是跑），右邊滑動看四周。</p><p>電腦：WASD 移動、滑鼠看、Shift 跑、空白鍵跳、E 互動、左鍵丟香蕉、F 叫一聲、T 喊話、Esc 選單。</p><p>踩動物的頭和乾草堆會彈很高。叫一聲，附近的動物會愣住。丟香蕉可以引開搗蛋鬼。朋友可以抱起來丟出去。</p><p>綠色的「幫手珍奶」真的會幫你過關，還會讓全隊跑更快。粉紅色的「發瘋珍奶」會讓全鎮一起發瘋。</p><p>靠近居民可以騎上去：跑超快、東西不會被搶、還能擋一次撞。喊話裡有「跳舞」和「飛去找隊友」。</p></details>
 <details><summary>設定</summary><div id="set1"></div></details></div></div></div></main>
 <style>
 #hud{position:fixed;inset:0;pointer-events:none}
@@ -50,7 +50,7 @@ input[type=text]{background:#fff;border:2px solid var(--k);border-radius:13px;pa
 .tb{position:absolute;border-radius:50%;width:60px;height:60px;background:#fffdf5e0;font-weight:900;font-size:15px;line-height:1.15;padding:0;box-shadow:0 4px 0 #23324a55}.tb:active{transform:translateY(3px)}.tb.hi{background:var(--r);color:#fff}
 #b-e{right:22px;bottom:104px;width:80px;height:80px;font-size:18px}#b-j{right:30px;bottom:28px}#b-t{right:112px;bottom:40px}#b-f{right:114px;bottom:114px;width:54px;height:54px}#b-m{right:36px;bottom:198px;width:52px;height:52px}
 .dlg{position:fixed;inset:0;background:#23324a88;display:grid;place-items:center;padding:14px;z-index:5;overflow:auto;touch-action:pan-y}.dlg h2{font-size:27px;line-height:1.15;margin:0}.dlg p{margin:0}.dlg .cd{width:min(380px,100%)}
-#wh{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;grid-template-columns:1fr 1fr;gap:7px;width:min(400px,70vw);pointer-events:auto}#wh button{background:#fffdf5;border-radius:13px;min-height:50px;font-weight:900}#wh .dn{grid-column:1/-1;background:var(--r);color:#fff}#wh button:hover{background:var(--y)}
+#wh{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;grid-template-columns:1fr 1fr;gap:7px;width:min(400px,70vw);pointer-events:auto}#wh button{background:#fffdf5;border-radius:13px;min-height:50px;font-weight:900}#wh .dn{background:var(--r);color:#fff}#wh button:hover{background:var(--y)}
 .set{display:grid;gap:6px;font-size:15px}.set label{display:grid;grid-template-columns:1fr 140px;align-items:center;min-height:36px}.set input[type=checkbox]{width:24px;height:24px;justify-self:end;accent-color:var(--r)}.set select{font:inherit;height:40px;border:2px solid var(--k);border-radius:10px;background:#fff;color:var(--k);width:100%}.set input[type=range]{width:100%;accent-color:var(--r);touch-action:pan-x}
 .dlg{align-items:start}.dlg>.cd{margin:auto}.dlg .cd.wide{width:min(620px,100%)}
 .tm{display:grid;gap:5px;font-size:15px}.tt{display:flex;justify-content:space-between;align-items:baseline}.tt b{font-size:25px;color:var(--r)}.tr{display:grid;grid-template-columns:8.2em minmax(0,1fr) 6.4em;gap:8px;align-items:center}.tr em{height:12px;border-radius:7px;background:#23324a1c;overflow:hidden}.tr i{display:block;height:100%;border-radius:7px;background:var(--b)}.tr i.run{background:var(--y)}.tr b{text-align:right}
@@ -67,4 +67,4 @@ input[type=text]{background:#fff;border:2px solid var(--k);border-radius:13px;pa
 <div id="pr" hidden><span></span><i></i></div><div id="sb"></div><div id="bl"><div id="iv"></div><div id="st"><b></b></div></div><div id="big" class="t"></div><div id="wh" hidden></div></div>
 <div class="dlg" id="mn" hidden><div class="cd"><h2 class="t">休息一下</h2><p id="rc"></p><button class="btn s" id="cp" hidden>複製邀請連結</button><div id="mt" class="tm"></div><button class="btn s" id="see" hidden>看成績和頒獎</button><details><summary>設定</summary><div id="set2"></div></details><button class="btn" id="rsu">繼續玩</button><button class="btn s" id="uns">脫離卡點（回到目前關卡入口）</button><button class="btn s" id="lv">離開</button><p style="font-size:13px;font-weight:500">模型：動物 Kenney、小鎮與植物 Quaternius、食物與車 KayKit（皆為 CC0 授權）。旁白：Kokoro（Apache 2.0）。連線：PeerJS（MIT）</p></div></div>
 <div class="dlg" id="en" hidden><div class="cd wide"><div><h2 class="t" id="eh1">恭喜你們！</h2><p>不管花了多少時間，過關就是贏。</p></div><div id="rt" class="tm"></div><button class="btn s" id="sk" hidden>直接看全部獎項</button><div id="aw"></div><div id="rl"></div><p id="rw"></p><button class="btn" id="st2">留下來一起跳舞</button><div class="row"><button class="btn s" id="ag">再玩一次</button><button class="btn s" id="eh">回到選單</button></div></div></div>
-<script src="vendor/peerjs.min.js"></script><script type="module" src="js/game.js?v=d79bac3d"></script></body></html>
+<script src="vendor/peerjs.min.js"></script><script type="module" src="js/game.js?v=f7d8c492"></script></body></html>
