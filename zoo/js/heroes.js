@@ -1,7 +1,7 @@
 // 玩家專用的精緻版方塊動物：外型、顏色、動作都和原版一樣，只把面細分、圓角與眼睛邊緣算成平滑曲線
-import {THREE,MOBILE} from './core.js?v=805d41ca';
-import {PETS} from './models-data.js?v=805d41ca';
-import {partGeo,partMat,pmat} from './models.js?v=805d41ca';
+import {THREE,MOBILE} from './core.js?v=c58dc11e';
+import {PETS} from './models-data.js?v=c58dc11e';
+import {partGeo,partMat,pmat} from './models.js?v=c58dc11e';
 const V3=THREE.Vector3,cache={};
 // 細分一次（Loop 細分；顏色交界和開口邊用平滑曲線規則，所以眼睛會變圓）
 function refine(m){const{P,F,UV}=m,n=P.length,E=new Map(),key=(a,b)=>a<b?a*65536*8+b:b*65536*8+a;

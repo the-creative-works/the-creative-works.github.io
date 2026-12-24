@@ -8,6 +8,9 @@ export function init(){if(ac){ac.resume();return}try{ac=new(window.AudioContext|
   ready=true;setInterval(tick,60)}
 export function setVol(v){opt.vol=v;if(out)out.gain.value=v}
 const now=()=>ac.currentTime;
+export const ctx=()=>ac;export function hush(b){if(out)out.gain.value=b?0:opt.vol}
+// 播一段錄音；同一個人連按會切掉前一段重播，rate 越高聲音越尖
+const CL=new WeakMap(),CP={};export function clip(f,key,o={}){if(!ready||!f?.length)return;let b=CL.get(f);if(!b){b=ac.createBuffer(1,f.length*3,24000);const d=b.getChannelData(0);for(let k=0;k<d.length;k++){const a=k/3|0,t=k/3-a;d[k]=f[a]*(1-t)+(f[a+1]||0)*t}CL.set(f,b)}try{CP[key]?.stop()}catch(e){}const a=CP[key]=ac.createBufferSource();a.buffer=b;a.playbackRate.value=o.rate||1;a.connect(dst(o.pos,o.v||1,.5));a.start()}
 let me={x:0,z:0,yaw:0};export function listener(x,z,yaw){me.x=x;me.z=z;me.yaw=yaw}
 function dst(pos,vol,rev=1){const g=ac.createGain();g.gain.value=vol;if(pos){const dx=pos[0]-me.x,dz=pos[1]-me.z,d=Math.hypot(dx,dz);g.gain.value=vol/(1+d*d*.012);const p=ac.createStereoPanner();const rx=-Math.cos(me.yaw)*dx+Math.sin(me.yaw)*dz;p.pan.value=Math.max(-.9,Math.min(.9,rx/(d+1.5)));g.connect(p);p.connect(out);if(rev)p.connect(G.rev)}else{g.connect(out)}return g}
 export function tone(f,t,o={}){if(!ready)return;const a=ac.createOscillator(),g=ac.createGain(),s=now()+(o.at||0);a.type=o.w||'sine';a.frequency.setValueAtTime(f,s);if(o.to)a.frequency.exponentialRampToValueAtTime(o.to,s+t);g.gain.setValueAtTime(0.0001,s);g.gain.linearRampToValueAtTime(1,s+(o.a||.005));g.gain.exponentialRampToValueAtTime(.001,s+t);a.connect(g);g.connect(o.bus||dst(o.pos,o.v||.2));a.start(s);a.stop(s+t+.05);return a}
@@ -38,7 +41,7 @@ let bt=0,step=0,duckT=0;const MEL=[[7,-1,4,7,9,-1,7,-1],[5,-1,4,2,0,-1,-1,-1],[4
 function tick(){if(!ready)return;const t=now();if(!st.on){bt=t;return}const fast=st.chase>.3||st.party,sp=fast?.115:.16;if(bt<t-.5)bt=t;while(bt<t+.14){const at=Math.max(0,bt-t),s=step%8,bar=(step>>3)%8,v=st.music*(t<duckT?.35:1),r=CH[bar],up=fast?2:0;
     if(s%4==0)tone(131*2**((r+up)/12)*(s?.75:1),.2,{w:'triangle',v:.3*v,at});if(s%4==2)for(const c of[4,7])tone(262*2**((r+c+up)/12),.08,{w:'square',v:.035*v,at});const m=MEL[bar][s];if(m>=0)tone(523*2**((m+up)/12),.15,{w:'triangle',v:.17*v,at});if(s%2==1)nz(.03,{f:7000,ft:'highpass',v:.07*v,at});if(fast&&s%2==0)tone(120,.1,{to:45,v:.32*v,at});if(fast&&s%4==2)nz(.08,{f:2200,ft:'bandpass',v:.2*v,at});step++;bt+=sp}}
 // ---------- 旁白與喊話：預先錄好的自然人聲 ----------
-import {NARR,SHOUT,AWARD} from './voice-data.js?v=805d41ca';
+import {NARR,SHOUT,AWARD} from './voice-data.js?v=c58dc11e';
 const RATE=[1.1,.97,1.04,1.24,.93,1.06,.84,1.1],buf={};let nar=0,cur=null,sh=null;
 const load=f=>buf[f]||(buf[f]=fetch('voice/'+f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).catch(()=>{delete buf[f];return null}));
 function play(b,t,o){const a=ac.createBufferSource();a.buffer=b;a.playbackRate.value=o.rate||1;a.connect(dst(o.pos,o.v,0));a.start(0,t[0],t[1]+.05);return a}

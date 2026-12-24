@@ -1,7 +1,7 @@
 // 動物小鎮地圖：農場、市集、公園、舞台、大街
-import {THREE,MOBILE,rng,pick,lam,glow,tex,noise,label,kitGeo,kitMat,kitInfo,Boxes,Phys,Nav,FONT,E,S,B,C} from './core.js?v=805d41ca';
-import {geo,info,vmat} from './models.js?v=805d41ca';
-export const ZONES=[{n:'雞飛狗跳農場',sub:'第 1 區｜小雞又越獄了',z0:0,z1:60},{n:'肚子餓市集',sub:'第 2 區｜客人很餓，猴子更餓',z0:70,z1:130},{n:'喬位子公園',sub:'第 3 區｜每隻動物都有自己的位子',z0:140,z1:200},{n:'五音不全合唱團',sub:'第 4 區｜主唱到處亂跑',z0:210,z1:270},{n:'全鎮大暴走',sub:'最後一區｜先跑再說',z0:280,z1:450}].map(z=>({...z,start:[0,z.z0-(z.z0?5:-3)],h:60}));
+import {THREE,MOBILE,rng,pick,lam,glow,tex,noise,label,kitGeo,kitMat,kitInfo,Boxes,Phys,Nav,FONT,E,S,B,C} from './core.js?v=c58dc11e';
+import {geo,info,vmat} from './models.js?v=c58dc11e';
+export const ZONES=[{n:'雞飛狗跳農場',sub:'第 1 關 ★☆☆☆☆｜小雞又越獄了',z0:0,z1:60},{n:'肚子餓市集',sub:'第 2 關 ★★☆☆☆｜客人很餓，猴子更餓',z0:70,z1:130},{n:'喬位子公園',sub:'第 3 關 ★★★☆☆｜每隻動物都有自己的位子',z0:140,z1:200},{n:'五音不全合唱團',sub:'第 4 關 ★★★★☆｜主唱到處亂跑',z0:210,z1:270},{n:'全鎮大暴走',sub:'最後一關 ★★★★★｜先跑再說',z0:280,z1:450}].map(z=>({...z,start:[0,z.z0-(z.z0?5:-3)],h:60}));
 export const phys=new Phys(),root=new THREE.Group(),zg=[],nav=[];
 export const A={coins:[],bounce:[],doors:[],spin:[],bananas:[],homes:[],plates:[],stalls:[],seats:[],cars:[],lamps:[],hur:[]};
 const ROOF=[0xff6b5e,0xffb52e,0x3fa7f0,0xff86b3,0x35b98a,0x9a7bff];const M={};
@@ -46,7 +46,7 @@ const FOOD={burger:'food_burger',onion:'food_ingredient_onion',tomato:'food_ingr
 function market(){const Z=new Zone(),r=rng(12);Z.z=ZONES[1];const{z0}=Z.z;shell(Z,1,r);Z.box(M.road,-15,-.01,z0+20,15,.03,z0+42,{ts:4,solid:false,skip:'x+x-z+z-y-'});
   const ks=Object.keys(FOOD);const P=[[-9,8,1.57],[9,8,-1.57],[-9,15,1.57],[9,15,-1.57],[-20,24,1.57],[20,24,-1.57],[-20,38,1.57],[20,38,-1.57]];
   P.forEach(([x,z,ry],i)=>{const s=1.35;Z.put('MarketStand_1',x,z0+z,ry,s,{fit:.8});const f=x<0?1:-1;Z.put({burger:'crate_buns',onion:'crate_onions',tomato:'crate_tomatoes',carrot:'crate_carrots',cheese:'crate_cheese',steak:'crate_buns',lettuce:'crate_lettuce',bun:'crate_buns'}[ks[i]],x+f*2.2,z0+z+1.2,0,.55,{kit:1});A.stalls.push([x+f*2.3,z0+z-.5,ks[i]])});
-  Z.put('Gazebo',0,z0+31,0,2.1,{roof:0xffb52e,solid:false});for(const[x,z]of[[-7,26],[7,26],[-7,37],[7,37]]){Z.put('table_round_A',x,z0+z,0,.72,{kit:1});for(const a of[0,2,4])Z.put('chair_stool',x+Math.cos(a)*1.7,z0+z+Math.sin(a)*1.7,0,.7,{kit:1,solid:false});A.seats.push([x+(x<0?-2.1:2.1),z0+z,x<0?Math.PI/2:-Math.PI/2])}
+  Z.put('Gazebo',0,z0+31,0,2.1,{roof:0xffb52e,solid:false});for(const[x,z]of[[-7,26],[7,26],[-7,37],[7,37],[0,44]]){Z.put('table_round_A',x,z0+z,0,.72,{kit:1});for(const a of[0,2,4])Z.put('chair_stool',x+Math.cos(a)*1.7,z0+z+Math.sin(a)*1.7,0,.7,{kit:1,solid:false});A.seats.push([x+(x<0?-2.1:2.1),z0+z,x<0?Math.PI/2:-Math.PI/2])}
   for(const[x,z,n]of[[-24,8,'House_1'],[24,8,'House_2'],[-26,50,'House_2'],[25,51,'Inn'],[-15,52,'House_1']])house(Z,r,x,z0+z,x<0?1.57:-1.57,n);Z.put('Bell_Tower',14,z0+53,0,1,{roof:0xff86b3,fit:.85});
   for(const[x,z]of[[-5,4],[5,48],[-6,47],[12,44]]){Z.put('Cart',x,z0+z,r()*6,1.4,{fit:.8})}for(const[x,z]of[[15,16],[-15,17],[-14,45]])tree(Z,r,x,z0+z,2);for(let i=0;i<10;i++)Z.put(i%2?'Barrel':'Crate',(i%2?-1:1)*(12+r()*2),z0+4+i*5,r(),2.3);
   hay(Z,-17.4,z0+8);hay(Z,16.2,z0+48);hay(Z,0,z0+31);coin(-23,7,z0+8);coin(0,5.8,z0+31);coin(22.5,7.2,z0+50);ban(-4,z0+12);ban(12,z0+30);ban(-12,z0+40);deco(Z,r,70,(x,z)=>Math.abs(x)>16||z<z0+18||z>z0+44);
@@ -80,6 +80,6 @@ function street(){const Z=new Zone(),r=rng(15);Z.z=ZONES[4];const{z0,z1}=Z.z;con
   for(let i=0;i<9;i++)house(Z,r,-24+i*6,z1+46,Math.PI);for(const s of[-1,1])for(let i=0;i<5;i++)house(Z,r,s*25,z1+6+i*8.5,-s*1.57);for(let i=0;i<8;i++){if(i==6)continue;const a=i/8*6.283;Z.put('MarketStand_1',Math.cos(a)*15,cy+Math.sin(a)*15,-a-1.57,1.3,{fit:.8})}ban(3,z0+6);ban(-4,z0+42);ban(4,z0+92);coin(0,2.7,z0+60);coin(4,2.7,z0+120);Z.done();return Z}
 export async function build(step){mats();const F=[farm,market,park,stage,street];for(let i=0;i<5;i++){step(.15+i*.14,'正在蓋'+ZONES[i].n);await new Promise(r=>setTimeout(r));zg.push(F[i]())}
   A.doors=[0,1,2,3].map(i=>{const z=ZONES[i].z1,g=new THREE.Group();for(const s of[-1,1]){const d=new THREE.Group();const m=E(B(2.95,4,.3),M.wood,s*-1.47,2,0);d.add(m);for(const y of[.8,3.1])d.add(E(B(2.7,.35,.4),M.c[2],s*-1.47,y,0));d.add(E(S(.18),M.c[0],s*-2.6,2,-.25));d.position.x=s*2.98;g.add(d);g['d'+(s>0?1:0)]=d}g.position.set(0,0,z+.6);zg[i].g.add(g);return{g,z,c:phys.add({x0:-3,x1:3,y0:0,y1:4,z0:z+.3,z1:z+.9}),open:false,y:0}});
-  A.blocks=A.gates.map((z,i)=>({z,open:false,c:phys.add({x0:-7.5,x1:7.5,y0:0,y1:9,z0:z-1.6,z1:z+1.6})}));
+  A.blocks=A.gates.map((z,i)=>({z,open:false,c:phys.add({x0:-7.5,x1:7.5,y0:0,y1:60,z0:z-1.6,z1:z+1.6})}));
   step(.88,'正在叫動物起床');await new Promise(r=>setTimeout(r));for(let i=0;i<4;i++)nav.push(new Nav(-32,ZONES[i].z0,32,ZONES[i].z1,phys,.75))}
 export const zoneAt=z=>{for(let i=4;i>0;i--)if(z>=ZONES[i].z0-9)return i;return 0};export {M};
