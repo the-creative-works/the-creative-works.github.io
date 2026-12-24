@@ -1,11 +1,11 @@
 // 遊戲主程式：操作、解謎、會搗蛋的動物、連線、介面
-import {LABELS,THREE,MOBILE,clamp,lerp,damp,angd,rng,hash,shuffle,pick,lam,glow,tex,label,sprite,FONT,E,S,B,C,kitMesh} from './core.js?v=b24e5998';
-import {SP as SPX,Crowd,solo,texReady} from './models.js?v=b24e5998';
-import {ZONES,phys,root,A,zg,nav,build,zoneAt} from './town.js?v=b24e5998';
-import {hero,heroPaw,tris} from './heroes.js?v=b24e5998';
-import * as au from './audio.js?v=b24e5998';
-import * as net from './net.js?v=b24e5998';
-import * as vc from './voice.js?v=b24e5998';
+import {LABELS,THREE,MOBILE,clamp,lerp,damp,angd,rng,hash,shuffle,pick,lam,glow,tex,label,sprite,FONT,E,S,B,C,kitMesh} from './core.js?v=1982a419';
+import {SP as SPX,Crowd,solo,texReady} from './models.js?v=1982a419';
+import {ZONES,phys,root,A,zg,nav,build,zoneAt} from './town.js?v=1982a419';
+import {hero,heroPaw,tris} from './heroes.js?v=1982a419';
+import * as au from './audio.js?v=1982a419';
+import * as net from './net.js?v=1982a419';
+import * as vc from './voice.js?v=1982a419';
 const $=i=>document.getElementById(i),sfx=au.sfx,rnd=Math.random;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('zoo_'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('zoo_'+k,JSON.stringify(v))}catch(e){}}};
 const opt=Object.assign({sens:1,vol:.8,mus:.55,eye:1.5,nar:0,tts:true,hi:!MOBILE},store.get('opt',{}));
@@ -105,7 +105,7 @@ function bark(){if(clock<me.bcd)return;me.bcd=clock+1.2;ST.v++;me.bark++;au.cry(
 // 自己的錄音：狂按會越叫越尖，太吵的話附近居民會受不了
 let nzN=0,nzT=0,nzB=0;
 // 表情貼圖：8 隻動物 × 4 種心情，畫面上飄一張、頭上也飄一張
-const STK=new URL('../stickers.webp?v=b24e5998',import.meta.url).href,stT=new THREE.TextureLoader().load(STK),stM={},st3=[];stT.colorSpace=THREE.SRGBColorSpace;$('hud').style.setProperty('--stk',`url(${STK})`);$('vcd').style.setProperty('--stk',`url(${STK})`);
+const STK=new URL('../stickers.webp?v=1982a419',import.meta.url).href,stT=new THREE.TextureLoader().load(STK),stM={},st3=[];stT.colorSpace=THREE.SRGBColorSpace;$('hud').style.setProperty('--stk',`url(${STK})`);$('vcd').style.setProperty('--stk',`url(${STK})`);
 const stMat=(c,e)=>stM[c*4+e]??=(()=>{const t=stT.clone();t.repeat.set(1/8,1/4);t.offset.set(c/8,(3-e)/4);t.needsUpdate=!!stT.image;const m=new THREE.SpriteMaterial({map:t,transparent:true,fog:false,toneMapped:false});if(!stT.image){m.visible=false;const w=()=>{if(stT.image){t.image=stT.image;t.needsUpdate=true;m.visible=true}else setTimeout(w,200)};w()}return m})();
 const stkEl=(c,e,cls)=>{const i=document.createElement('i');i.className='stk '+(cls||'');i.style.backgroundPosition=`${c/7*100}% ${e/3*100}%`;return i};
 let stS=0;function sticker(c,e,k,who,col){const box=$('stx'),max=who?4:6;const mine=[...box.children].filter(x=>!!x.dataset.w==!!who);if(mine.length>=max)mine[0].remove();const d=document.createElement('div');stS=(stS+1)%6;const land=innerWidth>innerHeight,sz=Math.round((who?54:62)*(innerWidth>900?1.5:1)*(1+Math.min(k-1,14)*.035));
