@@ -1,7 +1,8 @@
 // 動物小鎮地圖：農場、市集、公園、舞台、大街
-import {THREE,MOBILE,rng,pick,lam,glow,tex,noise,label,kitGeo,kitMat,kitInfo,Boxes,Phys,Nav,FONT,E,S,B,C} from './core.js?v=1982a419';
-import {geo,info,vmat} from './models.js?v=1982a419';
-export const ZONES=[{n:'雞飛狗跳農場',sub:'第 1 關 ★☆☆☆☆｜小雞又越獄了',z0:0,z1:60},{n:'肚子餓市集',sub:'第 2 關 ★★☆☆☆｜客人很餓，猴子更餓',z0:70,z1:130},{n:'喬位子公園',sub:'第 3 關 ★★★☆☆｜每隻動物都有自己的位子',z0:140,z1:200},{n:'五音不全合唱團',sub:'第 4 關 ★★★★☆｜主唱到處亂跑',z0:210,z1:270},{n:'全鎮大暴走',sub:'最後一關 ★★★★★｜先跑再說',z0:280,z1:450}].map(z=>({...z,start:[0,z.z0-(z.z0?5:-3)],h:60}));
+import {THREE,MOBILE,rng,pick,lam,glow,tex,noise,label,kitGeo,kitMat,kitInfo,Boxes,Phys,Nav,FONT,E,S,B,C} from './core.js?v=7486e90e';
+import {geo,info,vmat} from './models.js?v=7486e90e';
+export const ZONES=[{n:'雞飛狗跳農場',sub:'第 1 關 ★☆☆☆☆｜小雞又越獄了',z0:0,z1:60},{n:'肚子餓市集',sub:'第 2 關 ★☆☆☆☆｜客人很餓，猴子更餓',z0:70,z1:130},{n:'喬位子公園',sub:'第 3 關 ★★☆☆☆｜每隻動物都有自己的位子',z0:140,z1:200},{n:'五音不全合唱團',sub:'第 4 關 ★★★☆☆｜主唱到處亂跑',z0:210,z1:270},{n:'誰是冒牌貨派對',sub:'第 5 關 ★★★☆☆｜猴子穿布偶裝混進來了',z0:280,z1:340},{n:'彩色果凍舞池',sub:'第 6 關 ★★★★☆｜音樂一停，站對顏色',z0:350,z1:410},{n:'大熊睡午覺',sub:'第 7 關 ★★★★☆｜噓，小聲一點',z0:420,z1:480},{n:'全鎮大暴走',sub:'最後一關 ★★★★★｜大熊氣醒了，先跑再說',z0:490,z1:660}].map(z=>({...z,start:[0,z.z0-(z.z0?5:-3)],h:60}));
+export const LZ=ZONES.length-1;
 export const phys=new Phys(),root=new THREE.Group(),zg=[],nav=[];
 export const A={coins:[],bounce:[],doors:[],spin:[],bananas:[],homes:[],plates:[],stalls:[],seats:[],cars:[],lamps:[],hur:[]};
 const ROOF=[0xff6b5e,0xffb52e,0x3fa7f0,0xff86b3,0x35b98a,0x9a7bff];const M={};
@@ -25,7 +26,7 @@ function shell(Z,i,r,o={}){const{z0,z1}=ZONES[i],X=o.x||32;Z.box(M.grass,-60,-.4
   for(const s of[-1,1]){phys.add({x0:s<0?-X-2:X,x1:s<0?-X:X+2,y0:0,y1:60,z0:z0-12,z1:z1+12});for(let z=z0+2;z<z1;z+=1.86*1.1)Z.put('Fence',s*(X-.1),z,Math.PI/2,1.1,{solid:false})}
   // 看不見的高牆：不管被撞多高都不會飛出去
   if(i)seal(Z,z0);
-  if(i<4){phys.add({x0:-60,x1:-3,y0:4,y1:60,z0:z1,z1:z1+1.2});phys.add({x0:3,x1:60,y0:4,y1:60,z0:z1,z1:z1+1.2});phys.add({x0:-3,x1:3,y0:4,y1:60,z0:z1,z1:z1+1.2});for(const s of[-1,1])phys.add({x0:s<0?-5:3,x1:s<0?-3:5,y0:0,y1:60,z0:z1+1.2,z1:z1+9});
+  if(i<LZ){phys.add({x0:-60,x1:-3,y0:4,y1:60,z0:z1,z1:z1+1.2});phys.add({x0:3,x1:60,y0:4,y1:60,z0:z1,z1:z1+1.2});phys.add({x0:-3,x1:3,y0:4,y1:60,z0:z1,z1:z1+1.2});for(const s of[-1,1])phys.add({x0:s<0?-5:3,x1:s<0?-3:5,y0:0,y1:60,z0:z1+1.2,z1:z1+9});
   // 兩區之間的彩色城牆和大門
     for(const[a,b]of[[-60,-3],[3,60]]){Z.box(M.wall,a,0,z1,b,4,z1+1.2,{ts:4});Z.box(M.cap,a,4,z1-.25,b,4.5,z1+1.45)}for(const s of[-1,1]){Z.box(M.wall,s*4-1.1,0,z1-.6,s*4+1.1,6.5,z1+1.8,{ts:4});Z.add(E(new THREE.ConeGeometry(1.9,2.4,4),M.c[(i+1)%6]),s*4,7.7,z1+.6).rotation.y=.785;Z.add(E(S(.3),M.c[2]),s*4,9,z1+.6)}Z.box(M.c[(i+1)%6],-3,4.2,z1+.1,3,5.4,z1+1.1);Z.sign(ZONES[i+1].n,0,4.8,z1+.05,Math.PI,5.6,1,{bg:'#23324a',fg:'#ffd23f',border:null,size:66});
     Z.box(M.wall,-4,0,z1+1.2,-3,2.2,z1+9,{ts:4});Z.box(M.wall,3,0,z1+1.2,4,2.2,z1+9,{ts:4});for(let k=0;k<3;k++)for(const s of[-1,1])Z.put('Flowers',s*2.5,z1+2.6+k*2.3,r()*6,1.1,{solid:false})}
@@ -69,7 +70,39 @@ function stage(){const Z=new Zone(),r=rng(14);Z.z=ZONES[3];const{z0,z1}=Z.z;shel
   for(const[x,z]of[[-24,10],[24,10],[-28,28],[28,30],[-20,52],[21,52],[-14,14],[14,34]])tree(Z,r,x,z0+z,2.2);for(let i=0;i<5;i++)for(const s of[-1,1])Z.put('Bench_1',s*(5+i*2.6),z0+37,Math.PI,1.1);house(Z,r,-26,z0+44,1.57,'House_1');house(Z,r,26,z0+42,-1.57,'House_2');
   hay(Z,-20,z0+38);hay(Z,16,z0+16);coin(-26,6.8,z0+44);coin(0,2.8,z0+20.6);coin(-10,2.8,sz-.8);ban(-8,z0+10);ban(10,z0+26);ban(-18,z0+30);deco(Z,r,120,(x,z)=>z<sz-3&&Math.hypot(x,z-z0-22)>5.5);
   for(let i=0;i<26;i++){const a=i/25*Math.PI;const b=Z.add(E(S(.36,12,9),M.c[i%6]),Math.cos(a)*5.4,Math.sin(a)*5.6,z0+3);b.scale.y=1.15}Z.done();return Z}
-function street(){const Z=new Zone(),r=rng(15);Z.z=ZONES[4];const{z0,z1}=Z.z;const X=7.5;seal(Z,z0);Z.box(M.grass,-60,-.4,z0-5,60,0,z1+60,{ts:9,solid:false,skip:'y-'});Z.box(M.road,-X,-.02,z0-6,X,.02,z1+46,{ts:4,solid:false,skip:'x+x-z+z-y-'});
+// ---- 第 5 關：派對廣場 ----
+function flags(Z,z0,rows,y=6.2,w=12){rows.forEach((d,k)=>{const a=z0+d;for(let i=0;i<=w;i++){const x=-w+i*2,h=y-Math.sin(i/w*Math.PI)*1.5,t=Z.add(new THREE.Mesh(new THREE.ConeGeometry(.42,.8,3),M.c[(i+k)%6]),x,h,a);t.rotation.x=Math.PI}for(const s of[-1,1])Z.box(M.white,s*w-.08,0,a-.08,s*w+.08,y+.2,a+.08)})}
+function balloons(Z,x,z,n=5){for(let i=0;i<n;i++){const a=i/n*6.28,X=x+Math.cos(a)*.55,Q=z+Math.sin(a)*.55,y=3+(i%3)*.5;const b=Z.add(E(S(.42,16,12),M.c[i%6]),X,y,Q);b.scale.y=1.18;Z.add(E(C(.015,.015,y-1,4),M.white),(X+x)/2,(y+1)/2,(Q+z)/2)}Z.put('Barrel',x,z,0,1.8)}
+function party(){const Z=new Zone(),r=rng(16);Z.z=ZONES[4];const{z0}=Z.z;shell(Z,4,r);Z.box(M.road,-17,-.01,z0+11,17,.03,z0+49,{ts:4,solid:false,skip:'x+x-z+z-y-'});
+  flags(Z,z0,[10,30,50]);A.snack=[[-8,z0+22],[8,z0+22],[-8,z0+40],[8,z0+40]];const F=['food_burger','food_ingredient_carrot','food_ingredient_cheese','food_ingredient_steak'];
+  A.snack.forEach(([x,z],i)=>{Z.put('table_round_A',x,z,0,1,{kit:1});for(let k=0;k<3;k++)Z.put(F[(i+k)%4],x+Math.cos(k*2.1)*.55,z+Math.sin(k*2.1)*.55,k,.6,{kit:1,y:kitInfo('table_round_A').h,solid:false})});
+  // 中間的大蛋糕
+  const cz=z0+31,cols=[M.c[4],M.white,M.c[2]];[[2.6,1.1],[1.9,1],[1.2,.9]].reduce((y,[R,h],i)=>{Z.add(E(C(R,R,h,32),cols[i]),0,y+h/2,cz);for(let k=0;k<10+(2-i)*4;k++){const n=10+(2-i)*4,a=k/n*6.283;Z.add(E(S(.17,10,8),i==1?M.c[0]:M.white),Math.cos(a)*R,y+h,cz+Math.sin(a)*R)}return y+h},0);for(let k=0;k<5;k++){const a=k*1.257;Z.add(E(C(.07,.07,.7,8),M.c[k%6]),Math.cos(a)*.7,3.35,cz+Math.sin(a)*.7);Z.add(E(S(.12,8,6),glow(0xffb52e)),Math.cos(a)*.7,3.82,cz+Math.sin(a)*.7)}phys.add({x0:-2.2,x1:2.2,z0:cz-2.2,z1:cz+2.2,y0:0,y1:3});
+  Z.sign('抓到 5 隻猴子才准切蛋糕',0,4.9,z0+52,Math.PI,9,1.3,{size:60,bg:'#23324a',fg:'#ffd23f',border:null});for(const s of[-1,1])Z.box(M.white,s*4.5-.1,0,z0+52,s*4.5+.1,5.4,z0+52.2);
+  for(const[x,z]of[[-14,13],[14,13],[-15,48],[15,48],[-20,31],[20,31]])balloons(Z,x,z0+z);house(Z,r,-26,z0+14,1.57,'House_2');house(Z,r,26,z0+46,-1.57,'House_1');house(Z,r,26,z0+16,-1.57,'Inn');for(const[x,z]of[[-24,30],[25,31],[-26,48],[-21,55],[20,56]])tree(Z,r,x,z0+z,2.2);
+  hay(Z,-19,z0+20);hay(Z,19,z0+42);coin(0,6,cz);coin(-26,7,z0+14);ban(-6,z0+9);ban(12,z0+31);ban(-13,z0+35);deco(Z,r,90,(x,z)=>Math.abs(x)>18.5||z<z0+9||z>z0+50);Z.done();return Z}
+// ---- 第 6 關：果凍舞池（6x7 格，每格 4 公尺）----
+function floor(){const Z=new Zone(),r=rng(17);Z.z=ZONES[5];const{z0}=Z.z;shell(Z,5,r);const fz=z0+15;A.floor={x0:-12,z0:fz,s:4,nx:6,nz:7};
+  Z.box(M.dark,-12.5,-.02,fz-.5,12.5,.035,fz+28.5,{solid:false,skip:'y-'});for(const s of[-1,1]){Z.box(M.c[4],s*12.6-.2,0,fz-.6,s*12.6+.2,.16,fz+28.6,{solid:false})}Z.box(M.c[4],-12.8,0,fz-.8,12.8,.16,fz-.4,{solid:false});Z.box(M.c[4],-12.8,0,fz+28.4,12.8,.16,fz+28.8,{solid:false});
+  // DJ 台和大螢幕
+  Z.box(M.c[5],-5.5,0,z0+50,-3.4,1,z0+54);Z.box(M.c[5],3.4,0,z0+50,5.5,1,z0+54);for(const s of[-1,1]){for(let k=0;k<3;k++){Z.box(M.dark,s*8-1.2,k*1.9,z0+50,s*8+1.2,k*1.9+1.8,z0+52);const c=Z.add(E(C(.7,.7,.12,24),M.c[(k+(s>0?3:0))%6]),s*8,k*1.9+.9,z0+49.95);c.rotation.x=Math.PI/2}Z.box(M.white,s*6.4-.12,0,z0+52,s*6.4+.12,9.6,z0+52.3)}
+  A.screen=[0,7.6,z0+51.9];A.dj=[-4.45,1,z0+52];A.fans=[];for(const s of[-1,1])for(let i=0;i<8;i++)A.fans.push([s*(15+(i%2)*2.4+r()),fz+1+i*3.6]);flags(Z,z0,[8]);for(const[x,z]of[[-9,8],[9,8]])balloons(Z,x,z0+z);
+  const bx=Z.add(E(S(1.3,20,14),new THREE.MeshPhongMaterial({color:0xffffff,specular:0xffffff,shininess:160,flatShading:true})),0,10.5,fz+14);A.spin.push(bx);Z.add(E(C(.04,.04,30,4),M.white),0,26,fz+14);
+  for(const[x,z]of[[-25,12],[26,14],[-27,34],[26,36],[-22,53],[23,54]])tree(Z,r,x,z0+z,2.2);house(Z,r,-27,z0+24,1.57,'House_1');house(Z,r,27,z0+25,-1.57,'House_2');hay(Z,-21,z0+10);hay(Z,21,z0+46);coin(-21,5,z0+10);coin(4.45,2.6,z0+52);ban(-15,z0+12);ban(15,z0+47);deco(Z,r,90,(x,z)=>Math.abs(x)>19||z<fz-2);Z.done();return Z}
+// ---- 第 7 關：大熊家的院子 ----
+function bearHome(){const Z=new Zone(),r=rng(18);Z.z=ZONES[6];const{z0}=Z.z;shell(Z,6,r);const bz=z0+42;A.bed=[0,bz];
+  // 大床
+  Z.box(M.wood,-3.4,0,bz-3.6,3.4,.7,bz+4.2);Z.box(M.white,-3.2,.7,bz-3.4,3.2,1.05,bz+4);Z.box(M.wood,-3.6,0,bz+4.1,3.6,3.2,bz+4.6);Z.box(M.c[1],-3.3,.7,bz-3.5,3.3,1.14,bz-.4,{solid:false});for(const s of[-1,1])Z.add(E(S(.32),M.c[2]),s*3.4,3.4,bz+4.35);const pl=Z.add(E(S(1.5,20,14),M.white,0,0,0,[1.6,.36,.75]),0,1.25,bz+2.7);
+  // 蜂蜜推車
+  A.cart=[0,z0+8];Z.put('Cart',4.6,z0+8,1.57,1.7,{fit:.8});Z.sign('蜂蜜放這裡',4.6,3,z0+8.2,Math.PI,3,.8,{size:92,bg:'#ffd23f'});
+  A.jars=[[-7.5,bz-1],[7.5,bz-1],[0,bz+8.5],[-19,z0+33],[19,z0+30]];for(const[x,z]of A.jars){Z.put('TreeStump',x,z,0,1.3,{fit:.7})}
+  // 可以躲的大抱枕：大熊看不到後面
+  A.hide=[[-7,14,0],[7,16,1],[-12,24,2],[1,25,3],[13,24,4],[-14,41,5],[14,41,0],[-7,52,1],[8,52,2]].map(([x,z,c])=>[x,z0+z,c]);for(const[x,z,c]of A.hide){const m=Z.add(E(S(1,28,18),M.c[c],0,0,0,[2.2,1.2,.95]),x,1.08,z);for(const s of[-1,1]){Z.add(E(S(.2,10,8),M.white),x+s*2,1.05,z)}phys.add({x0:x-1.9,x1:x+1.9,z0:z-.75,z1:z+.75,y0:0,y1:2.05})}
+  // 地上的橡皮鴨：踩到會叫
+  A.ducks=[[-3.5,30],[4,32],[-9,35],[9.5,35],[-4.5,47],[5,48],[15,33],[-15.5,30],[0,20]].map(([x,z])=>[x,z0+z]);A.clocks=[[-10,z0+9],[-22,z0+40],[22,z0+42]];
+  house(Z,r,-26,z0+20,1.57,'House_2');house(Z,r,26,z0+18,-1.57,'House_1');for(const[x,z]of[[-25,8],[24,8],[-27,33],[27,34],[-24,53],[25,54],[-13,56],[14,56]])tree(Z,r,x,z0+z,2.3);Z.sign('大熊的家\n睡覺中，請勿打擾',-8,2.6,z0+4.2,Math.PI,4.4,1.7,{size:60});for(const s of[-1,1])Z.box(M.wood,-8+s*1.8-.08,0,z0+4.25,-8+s*1.8+.08,1.8,z0+4.4);
+  coin(0,5,bz+4.35);coin(24,3,z0+50);coin(-24,2.8,z0+26);deco(Z,r,150,(x,z)=>Math.hypot(x,z-bz)>8);Z.done();return Z}
+function street(){const Z=new Zone(),r=rng(15);Z.z=ZONES[LZ];const{z0,z1}=Z.z;const X=7.5;seal(Z,z0);Z.box(M.grass,-60,-.4,z0-5,60,0,z1+60,{ts:9,solid:false,skip:'y-'});Z.box(M.road,-X,-.02,z0-6,X,.02,z1+46,{ts:4,solid:false,skip:'x+x-z+z-y-'});
   for(const s of[-1,1]){phys.add({x0:s<0?-X-2:X,x1:s<0?-X:X+2,y0:0,y1:60,z0:z0-10,z1:z1});for(let z=z0+3;z<z1;z+=8.4){house(Z,r,s*(X+4.2),z,-s*Math.PI/2,null,1);if(r()<.6)tree(Z,r,s*(X+11),z+3,2.6)}for(let z=z0+7;z<z1;z+=8.4)Z.put(pick(r,['Barrel','Crate','Bush_1','Flowers']),s*(X-.5),z,r()*6,1.8,{solid:false})}
   A.gates=[z0+45,z0+95,z0+143];let last='';for(let z=z0+18;z<z1-10;z+=8.5){if(A.gates.some(g=>Math.abs(g-z)<6))continue;const t=last=='low'?pick(r,['L','R','mid']):pick(r,['low','low','L','R','mid']);last=t;
     if(t=='low'){const arr=[],cs=[];for(let i=0;i<8;i++)cs.push(Z.put('Fence',-X+.95+i*1.9,z,0,1,{fit:1,hh:.92,arr}));const im=new THREE.InstancedMesh(geo('Fence'),vmat,8);arr.forEach((m,i)=>im.setMatrixAt(i,m));im.castShadow=im.receiveShadow=true;im.computeBoundingSphere();Z.g.add(im);A.hur.push({z,cs,arr,im})}else if(t=='mid')Z.put('Cart',0,z,1.57,2.1,{fit:.8});else{const s=t=='L'?-1:1;Z.put('Cart',s*5,z,1.57,2.2,{fit:.8});Z.put('Bags',s*2.4,z,0,2.4);Z.put('crate_tomatoes',s*3.2,z+1.4,0,.7,{kit:1})}}
@@ -78,8 +111,8 @@ function street(){const Z=new Zone(),r=rng(15);Z.z=ZONES[4];const{z0,z1}=Z.z;con
   Z.sign('終點',0,6.4,z1,Math.PI,9,2.2,{bg:'#ffd23f',size:200,border:'#23324a'});for(const s of[-1,1])Z.box(M.c[1],s*5-.3,0,z1-.3,s*5+.3,7.6,z1+.3);phys.add({x0:-30,x1:30,z0:z1+42,z1:z1+44,y0:0,y1:60});for(const s of[-1,1])phys.add({x0:s<0?-22:20,x1:s<0?-20:22,z0:z1,z1:z1+44,y0:0,y1:60}),phys.add({x0:s<0?-22:X,x1:s<0?-X:22,z0:z1-1,z1:z1+1,y0:0,y1:60});
   const cy=z1+22;A.fin=[0,cy];Z.box(M.road,-20,-.01,z1,20,.03,z1+42,{ts:4,solid:false,skip:'x+x-z+z-y-'});const cup=new THREE.Group();cup.add(E(C(2.6,1.9,5,30),lam(0xd9a066),0,2.9,0));cup.add(E(C(2.75,2.75,.3,30),M.white,0,5.5,0));const st=E(C(.3,.3,4.6,14),M.c[0],.6,7,0);st.rotation.z=-.15;cup.add(st);for(let i=0;i<34;i++){const a=i*2.4,k=.7+(i%4)*.42;cup.add(E(S(.27,12,9),lam(0x3a2218),Math.cos(a)*(1.86+k*.14),k,Math.sin(a)*(1.86+k*.14)))}for(const s of[-1,1]){cup.add(E(S(.26),M.dark,s*.75,3.6,-2.38));}const mo=E(new THREE.TorusGeometry(.4,.09,8,18,Math.PI),M.dark,0,3.2,-2.4);mo.rotation.z=Math.PI;cup.add(mo);Z.add(cup,0,0,cy);phys.add({x0:-2.4,x1:2.4,z0:cy-2.4,z1:cy+2.4,y0:0,y1:5.6});A.cup=cup;
   for(let i=0;i<9;i++)house(Z,r,-24+i*6,z1+46,Math.PI);for(const s of[-1,1])for(let i=0;i<5;i++)house(Z,r,s*25,z1+6+i*8.5,-s*1.57);for(let i=0;i<8;i++){if(i==6)continue;const a=i/8*6.283;Z.put('MarketStand_1',Math.cos(a)*15,cy+Math.sin(a)*15,-a-1.57,1.3,{fit:.8})}ban(3,z0+6);ban(-4,z0+42);ban(4,z0+92);coin(0,2.7,z0+60);coin(4,2.7,z0+120);Z.done();return Z}
-export async function build(step){mats();const F=[farm,market,park,stage,street];for(let i=0;i<5;i++){step(.15+i*.14,'正在蓋'+ZONES[i].n);await new Promise(r=>setTimeout(r));zg.push(F[i]())}
-  A.doors=[0,1,2,3].map(i=>{const z=ZONES[i].z1,g=new THREE.Group();for(const s of[-1,1]){const d=new THREE.Group();const m=E(B(2.95,4,.3),M.wood,s*-1.47,2,0);d.add(m);for(const y of[.8,3.1])d.add(E(B(2.7,.35,.4),M.c[2],s*-1.47,y,0));d.add(E(S(.18),M.c[0],s*-2.6,2,-.25));d.position.x=s*2.98;g.add(d);g['d'+(s>0?1:0)]=d}g.position.set(0,0,z+.6);zg[i].g.add(g);return{g,z,c:phys.add({x0:-3,x1:3,y0:0,y1:4,z0:z+.3,z1:z+.9}),open:false,y:0}});
+export async function build(step){mats();const F=[farm,market,park,stage,party,floor,bearHome,street];for(let i=0;i<=LZ;i++){step(.15+i*.09,'正在蓋'+ZONES[i].n);await new Promise(r=>setTimeout(r));zg.push(F[i]())}
+  A.doors=ZONES.slice(0,LZ).map((_,i)=>i).map(i=>{const z=ZONES[i].z1,g=new THREE.Group();for(const s of[-1,1]){const d=new THREE.Group();const m=E(B(2.95,4,.3),M.wood,s*-1.47,2,0);d.add(m);for(const y of[.8,3.1])d.add(E(B(2.7,.35,.4),M.c[2],s*-1.47,y,0));d.add(E(S(.18),M.c[0],s*-2.6,2,-.25));d.position.x=s*2.98;g.add(d);g['d'+(s>0?1:0)]=d}g.position.set(0,0,z+.6);zg[i].g.add(g);return{g,z,c:phys.add({x0:-3,x1:3,y0:0,y1:4,z0:z+.3,z1:z+.9}),open:false,y:0}});
   A.blocks=A.gates.map((z,i)=>({z,open:false,c:phys.add({x0:-7.5,x1:7.5,y0:0,y1:60,z0:z-1.6,z1:z+1.6})}));
-  step(.88,'正在叫動物起床');await new Promise(r=>setTimeout(r));for(let i=0;i<4;i++)nav.push(new Nav(-32,ZONES[i].z0,32,ZONES[i].z1,phys,.75))}
-export const zoneAt=z=>{for(let i=4;i>0;i--)if(z>=ZONES[i].z0-9)return i;return 0};export {M};
+  step(.88,'正在叫動物起床');await new Promise(r=>setTimeout(r));for(let i=0;i<LZ;i++)nav.push(new Nav(-32,ZONES[i].z0,32,ZONES[i].z1,phys,.75))}
+export const zoneAt=z=>{for(let i=LZ;i>0;i--)if(z>=ZONES[i].z0-9)return i;return 0};export {M};
