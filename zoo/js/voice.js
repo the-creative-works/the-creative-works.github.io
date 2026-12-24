@@ -1,5 +1,5 @@
 // 錄自己的聲音：壓成很小的片段存在這台裝置，連線時傳給同房間的朋友（做法沿用同作者的「綿綿派對」）
-import * as au from './audio.js?v=d7c140a1';
+import * as au from './audio.js?v=e3399bf0';
 export const SLOTS=['開心','生氣','難過','大笑'],MAXS=3;const VR=8000,CH=2000,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const IX=[-1,-1,-1,-1,2,4,6,8],ST=[];for(let i=0,v=7;i<89;i++){ST.push(Math.min(32767,Math.floor(v)));v=v*1.1+.6}
 const nib=(st,n)=>{const s=ST[st.i];let d=s>>3;if(n&4)d+=s;if(n&2)d+=s>>1;if(n&1)d+=s>>2;st.p=cl(st.p+(n&8?-d:d),-32768,32767);st.i=cl(st.i+IX[n&7],0,88);return st.p};
@@ -29,11 +29,49 @@ export function sync(){if(!net?.chan)return;let nu=false;for(const k of net.peer
   for(const[id,o]of net.peers){const v=o.d.vo;if(!v||typeof v.c!='string'||v.c.length>CH||!(v.n>0&&v.n<=10)||!(Number.isInteger(v.k)&&v.k>=0&&v.k<v.n)||!(Number.isInteger(v.s)&&v.s>=0&&v.s<4))continue;let q=inQ.get(id);if(!q||q.id!==v.id)inQ.set(id,q={id:v.id,c:[],done:0});if(q.done)continue;q.c[v.k]=v.c;let n=0;for(let i=0;i<v.n;i++)if(q.c[i]!=null)n++;if(n==v.n){q.done=1;try{const a=far.get(id)||[];a[v.s]=dec(un64(q.c.join('')));far.set(id,a)}catch(e){}q.c=[]}}}
 export const farClip=(id,s)=>far.get(id)?.[s];
 
-// ---- 變聲器 ----  [名稱, 音高倍率, 先拉長幾倍（免得變尖之後講太快）]
-export const FX=[['花栗鼠',1.8,1.35],['小倉鼠',2.3,1.6],['大熊',.66,.82],['機器人',1,1]];
-export let fx=0;try{fx=cl(+localStorage.getItem('zoo_fx')||0,0,3)|0}catch(e){}
-export const setFx=i=>{fx=i;try{localStorage.setItem('zoo_fx',i)}catch(e){}};
-function stretch(f,q){const W=320,H=160,S=70,n=Math.max(1,Math.floor(f.length*q/H)),o=new Float32Array(n*H+W);let last=0;for(let k=0;k<n;k++){let at=Math.min(Math.round(k*H/q),Math.max(0,f.length-W));if(k){let best=-1e9,b=at;const ref=last+H;for(let d=-S;d<=S;d+=2){const s=at+d;if(s<0||s+W>f.length)continue;let c=0;for(let j=0;j<H;j+=2)c+=f[s+j]*(f[ref+j]||0);if(c>best){best=c;b=s}}at=b}last=at;for(let j=0;j<W;j++)o[k*H+j]+=(f[at+j]||0)*(.5-.5*Math.cos(2*Math.PI*(j+.5)/W))}return o}
+// ---- 變聲器 ----  先把 8 kHz 錄音補成 16 kHz，再各自加工成整段聲音
+const HR=16000;
+export const FX=[['花栗鼠',chip],['神聖回音',holy],['怪腔怪調',weird],['跳針 DJ',dj],['里長廣播',horn],['電音歌手',tune],['沒電玩具',dying],['水底泡泡',water],['山羊顫音',goat],['蚊子飛過',mosq]];
+export let fx=0;try{fx=cl(+localStorage.getItem('zoo_fx2')||0,0,FX.length-1)|0}catch(e){}
+export const setFx=i=>{fx=i;try{localStorage.setItem('zoo_fx2',i)}catch(e){}};
+const HB=[];for(let i=-15;i<=15;i++){const x=i/2;HB.push((i?Math.sin(Math.PI*x)/(Math.PI*x):1)*(.5+.5*Math.cos(Math.PI*i/16)))}
+const up2=f=>{const o=new Float32Array(f.length*2);for(let k=0;k<o.length;k++){if(!(k&1)){o[k]=f[k>>1];continue}let s=0;for(let i=-15;i<=15;i+=2)s+=(f[(k+i)>>1]||0)*HB[i+15];o[k]=s}return o};
+const norm=(o,p=.9)=>{let m=1e-6;for(const x of o)m=Math.max(m,Math.abs(x));for(let k=0;k<o.length;k++)o[k]*=p/m;return o};
+const at=(f,x)=>{const i=Math.floor(x),t=x-i;return(f[i]||0)*(1-t)+(f[i+1]||0)*t};
+// 音高 p(秒) 和速度 v(秒) 可以隨時間變：先依音高拉長，再用同樣的倍率讀回來
+function bend(f,p,v=()=>1){const W=640,H=320,S=150,n=f.length,D=80,map=[0];for(let x=0;x<n;x+=D){const t=x/HR;map.push(map[map.length-1]+D*p(t)/v(t))}const T=map[map.length-1],K=Math.max(1,Math.ceil(T/H)),o=new Float32Array(K*H+W*2);let j=0,last=0;
+  for(let k=0;k<K;k++){const y=k*H;while(j<map.length-2&&map[j+1]<y)j++;let a=Math.max(0,Math.min(n-W,Math.round((j+(y-map[j])/(map[j+1]-map[j]))*D)));if(k){let be=-1e9,b=a;const ref=last+H;for(let d=-S;d<=S;d+=3){const s=a+d;if(s<0||s+W>n)continue;let c=0,e=1e-6;for(let q=0;q<W;q+=3){c+=f[s+q]*(f[ref+q]||0);e+=f[s+q]*f[s+q]}c/=Math.sqrt(e);if(c>be){be=c;b=s}}a=b}last=a;for(let q=0;q<W;q++)o[y+q]+=(f[a+q]||0)*(.5-.5*Math.cos(2*Math.PI*(q+.5)/W))}
+  const r=[];let y=0,x=0;j=0;while(y<T){while(j<map.length-2&&map[j+1]<y)j++;x=(j+(y-map[j])/(map[j+1]-map[j]))*D;r.push(at(o,y+W/2>0?y:0));y+=p(x/HR)}return Float32Array.from(r)}
+const pitch=(f,p,v=1)=>bend(f,()=>p,()=>v);
+function chip(f){return norm(pitch(f,1.85,1.3))}
+// 大教堂：八度與五度的和聲＋一聲一聲往後傳的回音＋很長的殘響
+const hp=(f,c)=>{const a=Math.exp(-2*Math.PI*c/HR),o=new Float32Array(f.length);let y=0,p=0;for(let k=0;k<f.length;k++){y=a*(y+f[k]-p);p=f[k];o[k]=y}return o};
+function holy(f0){const f=hp(f0,110),T=2.6*HR,N=f.length+T,d=new Float32Array(N),hi=pitch(f,2),fi=pitch(f,1.5),lo=pitch(f,.5);for(let k=0;k<f.length;k++)d[k]=f[k]+(fi[k]||0)*.28+(hi[k]||0)*.22+(lo[k]||0)*.3;
+  const E=Math.round(.36*HR),e=d.slice();for(let k=E;k<N;k++)e[k]+=e[k-E]*.62;const w=new Float32Array(N);
+  for(const[L,q]of[[1781,.93],[1873,.927],[2011,.922],[2153,.917],[2269,.913],[2411,.908]]){const b=new Float32Array(L);let i=0,l=0;for(let k=0;k<N;k++){const y=b[i];l=y*.72+l*.28;b[i]=e[k]*.3+(hi[k]||0)*.12+l*q;w[k]+=y;if(++i==L)i=0}}
+  for(const L of[556,441,341,225]){const b=new Float32Array(L);let i=0;for(let k=0;k<N;k++){const y=b[i],x=w[k];w[k]=y-x*.5;b[i]=x+y*.5;if(++i==L)i=0}}
+  const v=hp(hp(w,190),190),rm=x=>{let q=0;for(let k=0;k<f.length;k++)q+=x[k]*x[k];return Math.sqrt(q/f.length)||1},a=rm(e),z=rm(v),o=new Float32Array(N);for(let k=0;k<N;k++)o[k]=(e[k]/a+v[k]/z*.75)*Math.min(1,(N-k)/(HR*.9));return norm(o)}
+// 音高忽高忽低、講話忽快忽慢
+function weird(f){const s=.7;return norm(bend(f,t=>Math.pow(2,(9*Math.sin(2*Math.PI*1.9*t+s)+5*Math.sin(2*Math.PI*3.3*t+1.4)+1)/12),t=>1+.5*Math.sin(2*Math.PI*1.3*t+2.4)))}
+// 開頭卡住狂跳、中間倒帶、結尾越跳越快
+function dj(f){const o=[],n=f.length,F=60,put=(a,b,p=1,g=1)=>{const L=Math.floor(Math.abs(b-a)/p),s=b>a?p:-p;for(let k=0;k<L;k++)o.push(at(f,a+k*s)*g*Math.min(1,k/F,(L-k)/F))},gap=s=>{for(let k=0;k<s*HR;k++)o.push(0)};let i=0,m=0;for(const x of f)m=Math.max(m,Math.abs(x));while(i<n&&Math.abs(f[i])<m*.2)i++;i=Math.max(0,i-160);const c=Math.min(Math.round(.15*HR),n*.3|0),mid=Math.min(n,i+Math.max(c*2,(n-i)*.55|0));
+  for(const p of[1,1,1,1.12])put(i,i+c,p),gap(.025);put(i,mid);const q=Math.min(mid,Math.round(.3*HR));put(mid,mid-q,2.3,.9);put(mid-q,mid,2.3,.9);put(mid,mid-q,2.9,.9);put(mid-q,n);let e=n;while(e>mid&&Math.abs(f[e-1])<m*.2)e--;const t=Math.min(Math.round(.13*HR),e);[1,1,.75,.55,.42,.32,.25,.2].forEach((k,j)=>put(e-t,e-t+(t*k|0),1+j*.09,1-j*.05));return norm(Float32Array.from(o))}
+// 巷口破喇叭：只剩中間的音、爆音、遠處第二支喇叭慢半拍，講完嘰一聲
+function horn(f){const N=f.length+.75*HR|0,x=hp(hp(f,650),650),o=new Float32Array(N);let l=0,l2=0;norm(x,1);for(let k=0;k<x.length;k++){let y=Math.tanh(x[k]*9);y=Math.round(y*14)/14;l+=(y-l)*.62;l2+=(l-l2)*.62;o[k]=l2}const D=.21*HR|0;for(let k=N-1;k>=D;k--)o[k]+=o[k-D]*.38;let e=f.length;while(e>1&&Math.abs(f[e-1])<.12)e--;let ph=0;const L=.5*HR;for(let k=0;k<L&&e+k<N;k++){const u=k/L;ph+=2*Math.PI*(1500+900*Math.min(1,u*2.2)+25*Math.sin(k/HR*2*Math.PI*11))/HR;o[e+k]+=Math.sin(ph)*.3*Math.min(1,u*5)*Math.min(1,(1-u)*4)}for(let k=0;k<N;k++)o[k]*=Math.min(1,(N-k)/800);return norm(o,.75)}
+// 把講話的音高硬拉到一段旋律上，講什麼都像在唱歌
+function tune(f){const D=320,W=720,F=[],V=[];for(let a=0;a+W+230<f.length;a+=D){let e=0;for(let j=0;j<W;j+=2)e+=f[a+j]**2;let m=0,l=0;if(e>.8)for(let L=36;L<230;L++){let c=0,q=1e-6;for(let j=0;j<W;j+=2){c+=f[a+j]*f[a+j+L];q+=f[a+j+L]**2}c=c/Math.sqrt(e*q)-L*.0007;if(c>m){m=c;l=L}}F.push(m>.5?HR/l:0);if(m>.5)V.push(HR/l)}V.sort((a,b)=>a-b);const md=V[V.length>>1]||180,M=[0,4,7,12,7,9,5,4,7,2,4,0],S=.17;let h=md;for(let i=0;i<F.length;i++){if(!F[i]||F[i]>md*1.9||F[i]<md*.55)F[i]=h;h=F[i]}
+  const x=bend(f,t=>cl(md*1.12*Math.pow(2,M[Math.floor(t/S)%12]/12)/(F[Math.min(F.length-1,t*HR/D|0)]||md),.45,2.8),()=>.72),N=x.length+.8*HR|0,o=new Float32Array(N),y=pitch(x,1.5),E=.25*HR|0;for(let k=0;k<x.length;k++)o[k]=x[k]+(y[k]||0)*.3;for(let k=E;k<N;k++)o[k]+=o[k-E]*.32;return norm(o)}
+// 電池快沒了：越講越慢、越低，最後垮掉
+function dying(f){const T=f.length/HR,u=t=>cl(t/T,0,1);return norm(bend(f,t=>1.35*Math.pow(.24,Math.pow(u(t),1.3))*(1+.07*Math.sin(t*2*Math.PI*5)*u(t)),t=>1.15-.8*Math.pow(u(t),1.2)))}
+// 悶在水裡講話，一直冒泡泡
+function water(f){const x=bend(f,t=>.92+.13*Math.sin(2*Math.PI*4.6*t),()=>.88),N=x.length+.45*HR|0,o=new Float32Array(N);let a=0,b=0;for(let k=0;k<x.length;k++){const t=k/HR,q=.16+.09*Math.sin(2*Math.PI*6.3*t);a+=(x[k]-a)*q;b+=(a-b)*q;o[k]=b*(.62+.38*Math.sin(2*Math.PI*(10.5*t+.6*Math.sin(2*Math.PI*1.7*t))))}norm(o,.8);let z=7;const R=()=>(z=(z*16807)%2147483647)/2147483647;for(let t=.02;t<N/HR-.1;t+=.05+R()*.16){const L=(.04+R()*.05)*HR|0,f0=260+R()*420,s=t*HR|0,g=.16+R()*.2;let ph=0;for(let k=0;k<L&&s+k<N;k++){const u=k/L;ph+=2*Math.PI*f0*(1+u*u*1.6)/HR;o[s+k]+=Math.sin(ph)*g*Math.sin(Math.PI*u)}}return norm(o)}
+// 每個字都抖成咩～
+function goat(f){const x=hp(bend(f,t=>1.3*Math.pow(2,2.6*Math.sin(2*Math.PI*12.5*t)/12),()=>.68),380);for(let k=0;k<x.length;k++)x[k]=Math.tanh(x[k]*2.2)*(.58+.42*Math.sin(2*Math.PI*8.5*k/HR));return norm(x)}
+// 超尖、嗡嗡嗡，在耳朵邊飛過來又飛走
+function mosq(f){const T=f.length/HR/1.2,x=hp(bend(f,t=>2.35*(1+.14*Math.cos(Math.PI*2*t/(T*1.2)*1.5)),()=>1.2),500);let ph=0;for(let k=0;k<x.length;k++){const t=k/HR,w=.5+.5*Math.cos(Math.PI*2*t/T*1.5);ph+=(430+70*w+25*Math.sin(t*41))/HR;const bz=(ph%1)*2-1;x[k]=(x[k]*(.55+.45*bz)*1.5+bz*.1)*(.3+.7*w)*Math.min(1,(x.length-k)/900)}return norm(x,.8)}
 const FC=new WeakMap();
-export function voiced(f,i){i=FX[i]?i:0;let m=FC.get(f);if(!m)FC.set(f,m=[]);if(!m[i]){const q=FX[i][2];let o=q==1?f.slice():stretch(f,q);if(i==3){const e=new Float32Array(o.length);for(let k=0;k<o.length;k++){const t=k/VR;e[k]=cl((o[k]*(Math.sin(t*2*Math.PI*85)>0?1:-.35)+(e[k-72]||0)*.45)*.95,-1,1)}o=e}m[i]=o}return{f:m[i],rate:FX[i][1]}}
-export const playMine=(au,s,k=1,o={})=>{const c=clips[s];if(!c)return false;const x=voiced(c.f,fx);au.clip(x.f,'me',{...o,rate:x.rate*(1+Math.min(k-1,14)*.03)});return true};
+export function voiced(f,i){i=FX[i]?i:0;let m=FC.get(f);if(!m)FC.set(f,m=[]);return{f:m[i]??=FX[i][1](up2(f)),o:{sr:HR,tail:i==1?1.1:.03}}}
+export const bendUp=k=>1+Math.min(k-1,14)*.03;
+export const playMine=(au,s,k=1)=>{const c=clips[s];if(!c)return false;const x=voiced(c.f,fx);au.clip(x.f,'me',{...x.o,rate:bendUp(k)});return true};
+// 還沒錄音時，用遊戲裡的喊話示範
+export async function demo(au,c){const f=await au.sample(c);if(!f)return;const x=voiced(f,fx);au.clip(x.f,'me',x.o)}
