@@ -1,6 +1,6 @@
 // 動物小鎮地圖：農場、市集、公園、舞台、大街
-import {THREE,MOBILE,rng,pick,lam,glow,tex,noise,label,kitGeo,kitMat,kitInfo,Boxes,Phys,Nav,FONT,E,S,B,C} from './core.js?v=703eeffa';
-import {geo,info,vmat} from './models.js?v=703eeffa';
+import {THREE,MOBILE,rng,pick,lam,glow,tex,noise,label,kitGeo,kitMat,kitInfo,Boxes,Phys,Nav,FONT,E,S,B,C} from './core.js?v=b623de63';
+import {geo,info,vmat} from './models.js?v=b623de63';
 export const ZONES=[{n:'雞飛狗跳農場',sub:'第 1 關 ★☆☆☆☆｜小雞又越獄了',z0:0,z1:60},{n:'肚子餓市集',sub:'第 2 關 ★☆☆☆☆｜客人很餓，猴子更餓',z0:70,z1:130},{n:'喬位子公園',sub:'第 3 關 ★★☆☆☆｜每隻動物都有自己的位子',z0:140,z1:200},{n:'五音不全合唱團',sub:'第 4 關 ★★★☆☆｜主唱到處亂跑',z0:210,z1:270},{n:'誰是冒牌貨派對',sub:'第 5 關 ★★★☆☆｜蛋糕被吃光之前抓到牠們',z0:280,z1:340},{n:'彩色果凍舞池',sub:'第 6 關 ★★★★☆｜不准停下來，一停就融化',z0:350,z1:410},{n:'動物照相館',sub:'第 7 關 ★★★☆☆｜照照片排隊形',z0:420,z1:480},{n:'鏡子迷宮',sub:'第 8 關 ★★★★☆｜只有一隻說真話',z0:490,z1:550},{n:'枕頭大戰',sub:'第 9 關 ★★★★☆｜浣熊來搶棉被',z0:560,z1:620},{n:'巨大章魚燒',sub:'第 10 關 ★★★★★｜老闆很生氣',z0:630,z1:690},{n:'大熊睡午覺',sub:'第 11 關 ★★★★★｜被抓到會被丟出去',z0:700,z1:760},{n:'全鎮大暴走',sub:'最後一關 ★★★★★｜大熊氣醒了，先跑再說',z0:770,z1:940}].map(z=>({...z,start:[0,z.z0-(z.z0?5:-3)],h:60}));
 export const LZ=ZONES.length-1,BR=LZ-1;
 export const phys=new Phys(),root=new THREE.Group(),zg=[],nav=[];
