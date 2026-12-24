@@ -1,6 +1,6 @@
 // 動物小鎮地圖：農場、市集、公園、舞台、大街
-import {THREE,MOBILE,rng,pick,lam,glow,tex,noise,label,kitGeo,kitMat,kitInfo,Boxes,Phys,Nav,FONT,E,S,B,C} from './core.js?v=c58dc11e';
-import {geo,info,vmat} from './models.js?v=c58dc11e';
+import {THREE,MOBILE,rng,pick,lam,glow,tex,noise,label,kitGeo,kitMat,kitInfo,Boxes,Phys,Nav,FONT,E,S,B,C} from './core.js?v=d7c140a1';
+import {geo,info,vmat} from './models.js?v=d7c140a1';
 export const ZONES=[{n:'雞飛狗跳農場',sub:'第 1 關 ★☆☆☆☆｜小雞又越獄了',z0:0,z1:60},{n:'肚子餓市集',sub:'第 2 關 ★★☆☆☆｜客人很餓，猴子更餓',z0:70,z1:130},{n:'喬位子公園',sub:'第 3 關 ★★★☆☆｜每隻動物都有自己的位子',z0:140,z1:200},{n:'五音不全合唱團',sub:'第 4 關 ★★★★☆｜主唱到處亂跑',z0:210,z1:270},{n:'全鎮大暴走',sub:'最後一關 ★★★★★｜先跑再說',z0:280,z1:450}].map(z=>({...z,start:[0,z.z0-(z.z0?5:-3)],h:60}));
 export const phys=new Phys(),root=new THREE.Group(),zg=[],nav=[];
 export const A={coins:[],bounce:[],doors:[],spin:[],bananas:[],homes:[],plates:[],stalls:[],seats:[],cars:[],lamps:[],hur:[]};
