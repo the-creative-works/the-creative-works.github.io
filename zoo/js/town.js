@@ -1,7 +1,7 @@
 // 動物小鎮地圖：農場、市集、公園、舞台、大街
-import {THREE,MOBILE,rng,pick,lam,glow,tex,noise,label,kitGeo,kitMat,kitInfo,Boxes,Phys,Nav,FONT,E,S,B,C} from './core.js?v=7486e90e';
-import {geo,info,vmat} from './models.js?v=7486e90e';
-export const ZONES=[{n:'雞飛狗跳農場',sub:'第 1 關 ★☆☆☆☆｜小雞又越獄了',z0:0,z1:60},{n:'肚子餓市集',sub:'第 2 關 ★☆☆☆☆｜客人很餓，猴子更餓',z0:70,z1:130},{n:'喬位子公園',sub:'第 3 關 ★★☆☆☆｜每隻動物都有自己的位子',z0:140,z1:200},{n:'五音不全合唱團',sub:'第 4 關 ★★★☆☆｜主唱到處亂跑',z0:210,z1:270},{n:'誰是冒牌貨派對',sub:'第 5 關 ★★★☆☆｜猴子穿布偶裝混進來了',z0:280,z1:340},{n:'彩色果凍舞池',sub:'第 6 關 ★★★★☆｜音樂一停，站對顏色',z0:350,z1:410},{n:'大熊睡午覺',sub:'第 7 關 ★★★★☆｜噓，小聲一點',z0:420,z1:480},{n:'全鎮大暴走',sub:'最後一關 ★★★★★｜大熊氣醒了，先跑再說',z0:490,z1:660}].map(z=>({...z,start:[0,z.z0-(z.z0?5:-3)],h:60}));
+import {THREE,MOBILE,rng,pick,lam,glow,tex,noise,label,kitGeo,kitMat,kitInfo,Boxes,Phys,Nav,FONT,E,S,B,C} from './core.js?v=0378a849';
+import {geo,info,vmat} from './models.js?v=0378a849';
+export const ZONES=[{n:'雞飛狗跳農場',sub:'第 1 關 ★☆☆☆☆｜小雞又越獄了',z0:0,z1:60},{n:'肚子餓市集',sub:'第 2 關 ★☆☆☆☆｜客人很餓，猴子更餓',z0:70,z1:130},{n:'喬位子公園',sub:'第 3 關 ★★☆☆☆｜每隻動物都有自己的位子',z0:140,z1:200},{n:'五音不全合唱團',sub:'第 4 關 ★★★☆☆｜主唱到處亂跑',z0:210,z1:270},{n:'誰是冒牌貨派對',sub:'第 5 關 ★★★☆☆｜蛋糕被吃光之前抓到牠們',z0:280,z1:340},{n:'彩色果凍舞池',sub:'第 6 關 ★★★★☆｜不准停下來，一停就融化',z0:350,z1:410},{n:'大熊睡午覺',sub:'第 7 關 ★★★★★｜被抓到會被丟出去',z0:420,z1:480},{n:'全鎮大暴走',sub:'最後一關 ★★★★★｜大熊氣醒了，先跑再說',z0:490,z1:660}].map(z=>({...z,start:[0,z.z0-(z.z0?5:-3)],h:60}));
 export const LZ=ZONES.length-1;
 export const phys=new Phys(),root=new THREE.Group(),zg=[],nav=[];
 export const A={coins:[],bounce:[],doors:[],spin:[],bananas:[],homes:[],plates:[],stalls:[],seats:[],cars:[],lamps:[],hur:[]};
@@ -77,7 +77,7 @@ function party(){const Z=new Zone(),r=rng(16);Z.z=ZONES[4];const{z0}=Z.z;shell(Z
   flags(Z,z0,[10,30,50]);A.snack=[[-8,z0+22],[8,z0+22],[-8,z0+40],[8,z0+40]];const F=['food_burger','food_ingredient_carrot','food_ingredient_cheese','food_ingredient_steak'];
   A.snack.forEach(([x,z],i)=>{Z.put('table_round_A',x,z,0,1,{kit:1});for(let k=0;k<3;k++)Z.put(F[(i+k)%4],x+Math.cos(k*2.1)*.55,z+Math.sin(k*2.1)*.55,k,.6,{kit:1,y:kitInfo('table_round_A').h,solid:false})});
   // 中間的大蛋糕
-  const cz=z0+31,cols=[M.c[4],M.white,M.c[2]];[[2.6,1.1],[1.9,1],[1.2,.9]].reduce((y,[R,h],i)=>{Z.add(E(C(R,R,h,32),cols[i]),0,y+h/2,cz);for(let k=0;k<10+(2-i)*4;k++){const n=10+(2-i)*4,a=k/n*6.283;Z.add(E(S(.17,10,8),i==1?M.c[0]:M.white),Math.cos(a)*R,y+h,cz+Math.sin(a)*R)}return y+h},0);for(let k=0;k<5;k++){const a=k*1.257;Z.add(E(C(.07,.07,.7,8),M.c[k%6]),Math.cos(a)*.7,3.35,cz+Math.sin(a)*.7);Z.add(E(S(.12,8,6),glow(0xffb52e)),Math.cos(a)*.7,3.82,cz+Math.sin(a)*.7)}phys.add({x0:-2.2,x1:2.2,z0:cz-2.2,z1:cz+2.2,y0:0,y1:3});
+  const cz=z0+31,cols=[M.c[4],M.white,M.c[2]];const CG=A.cakeG=new THREE.Group();Z.add(CG,0,0,cz);const ca=(m,x,y,z)=>{m.position.set(x,y,z);CG.add(m)};[[2.6,1.1],[1.9,1],[1.2,.9]].reduce((y,[R,h],i)=>{ca(E(C(R,R,h,32),cols[i]),0,y+h/2,0);for(let k=0;k<10+(2-i)*4;k++){const n=10+(2-i)*4,a=k/n*6.283;ca(E(S(.17,10,8),i==1?M.c[0]:M.white),Math.cos(a)*R,y+h,Math.sin(a)*R)}return y+h},0);for(let k=0;k<5;k++){const a=k*1.257;ca(E(C(.07,.07,.7,8),M.c[k%6]),Math.cos(a)*.7,3.35,Math.sin(a)*.7);ca(E(S(.12,8,6),glow(0xffb52e)),Math.cos(a)*.7,3.82,Math.sin(a)*.7)}phys.add({x0:-2.2,x1:2.2,z0:cz-2.2,z1:cz+2.2,y0:0,y1:3});
   Z.sign('抓到 5 隻猴子才准切蛋糕',0,4.9,z0+52,Math.PI,9,1.3,{size:60,bg:'#23324a',fg:'#ffd23f',border:null});for(const s of[-1,1])Z.box(M.white,s*4.5-.1,0,z0+52,s*4.5+.1,5.4,z0+52.2);
   for(const[x,z]of[[-14,13],[14,13],[-15,48],[15,48],[-20,31],[20,31]])balloons(Z,x,z0+z);house(Z,r,-26,z0+14,1.57,'House_2');house(Z,r,26,z0+46,-1.57,'House_1');house(Z,r,26,z0+16,-1.57,'Inn');for(const[x,z]of[[-24,30],[25,31],[-26,48],[-21,55],[20,56]])tree(Z,r,x,z0+z,2.2);
   hay(Z,-19,z0+20);hay(Z,19,z0+42);coin(0,6,cz);coin(-26,7,z0+14);ban(-6,z0+9);ban(12,z0+31);ban(-13,z0+35);deco(Z,r,90,(x,z)=>Math.abs(x)>18.5||z<z0+9||z>z0+50);Z.done();return Z}
@@ -99,7 +99,7 @@ function bearHome(){const Z=new Zone(),r=rng(18);Z.z=ZONES[6];const{z0}=Z.z;shel
   // 可以躲的大抱枕：大熊看不到後面
   A.hide=[[-7,14,0],[7,16,1],[-12,24,2],[1,25,3],[13,24,4],[-14,41,5],[14,41,0],[-7,52,1],[8,52,2]].map(([x,z,c])=>[x,z0+z,c]);for(const[x,z,c]of A.hide){const m=Z.add(E(S(1,28,18),M.c[c],0,0,0,[2.2,1.2,.95]),x,1.08,z);for(const s of[-1,1]){Z.add(E(S(.2,10,8),M.white),x+s*2,1.05,z)}phys.add({x0:x-1.9,x1:x+1.9,z0:z-.75,z1:z+.75,y0:0,y1:2.05})}
   // 地上的橡皮鴨：踩到會叫
-  A.ducks=[[-3.5,30],[4,32],[-9,35],[9.5,35],[-4.5,47],[5,48],[15,33],[-15.5,30],[0,20]].map(([x,z])=>[x,z0+z]);A.clocks=[[-10,z0+9],[-22,z0+40],[22,z0+42]];
+  A.ducks=[[-3.5,30],[4,32],[-9,35],[9.5,35],[-4.5,47],[5,48],[15,33],[-15.5,30],[0,20],[-1.5,14],[-11,20],[10,19],[1.5,26]].map(([x,z])=>[x,z0+z]);A.clocks=[[-10,z0+9],[-22,z0+40],[22,z0+42]];
   house(Z,r,-26,z0+20,1.57,'House_2');house(Z,r,26,z0+18,-1.57,'House_1');for(const[x,z]of[[-25,8],[24,8],[-27,33],[27,34],[-24,53],[25,54],[-13,56],[14,56]])tree(Z,r,x,z0+z,2.3);Z.sign('大熊的家\n睡覺中，請勿打擾',-8,2.6,z0+4.2,Math.PI,4.4,1.7,{size:60});for(const s of[-1,1])Z.box(M.wood,-8+s*1.8-.08,0,z0+4.25,-8+s*1.8+.08,1.8,z0+4.4);
   coin(0,5,bz+4.35);coin(24,3,z0+50);coin(-24,2.8,z0+26);deco(Z,r,150,(x,z)=>Math.hypot(x,z-bz)>8);Z.done();return Z}
 function street(){const Z=new Zone(),r=rng(15);Z.z=ZONES[LZ];const{z0,z1}=Z.z;const X=7.5;seal(Z,z0);Z.box(M.grass,-60,-.4,z0-5,60,0,z1+60,{ts:9,solid:false,skip:'y-'});Z.box(M.road,-X,-.02,z0-6,X,.02,z1+46,{ts:4,solid:false,skip:'x+x-z+z-y-'});
