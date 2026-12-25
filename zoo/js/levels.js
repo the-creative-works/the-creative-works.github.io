@@ -1,8 +1,8 @@
 // 第 7～10 關：動物照相館、鏡子迷宮、枕頭大戰、巨大章魚燒
 // X 是主程式借過來的工具；H 的編號：35-39 要拍照的動物、40 搗蛋猴、41 拍照狀態、42 迷宮推牆、43-54 浣熊、55 枕頭戰況、56-63 章魚腳、64 章魚老闆、65-67 道具、68 大毛線球、69 餅乾罐、70 鬧鐘
-import {solo,pmat} from './models.js?v=b6683129';
-import {takoG} from './tako.js?v=b6683129';
-import {RGRAY,raccoonFace,faceMat,tailMat,tailGeo} from './raccoon.js?v=b6683129';
+import {solo,pmat} from './models.js?v=fc4a16c2';
+import {takoG} from './tako.js?v=fc4a16c2';
+import {RGRAY,raccoonFace,faceMat,tailMat,tailGeo} from './raccoon.js?v=fc4a16c2';
 export default X=>{
 const{THREE,scene,me,H,A,ZONES,nav,sfx,au,rnd,pick,E,S,B,C,lam,glow,label,tex,clamp,lerp,damp,angd,rng,hash,shuffle,CH,flag,setF,reg,setR,sub,big,knock,shielded,confetti,hand,bubble,thumbs,net,pn,myN,avs,$,MOBILE,tone=au.tone}=X;
 const Z0=i=>ZONES[i].z0,hyp=Math.hypot,ceil=Math.ceil,css=c=>'#'+c.toString(16).padStart(6,'0'),RD=(x,z,a,b)=>hyp(x-a,z-b),peers=()=>[...net.peers.values()].filter(o=>o.d?.p);
@@ -241,7 +241,7 @@ function vis(dt,mzn){const n6=Math.abs(mzn-6)<=1,n7=Math.abs(mzn-7)<=1,n8=Math.a
       G.arm.count=G.suc.count=id;G.tk.count=tn;G.tk.instanceMatrix.needsUpdate=true;G.arm.instanceMatrix.needsUpdate=G.suc.instanceMatrix.needsUpdate=true;
       if(b.on&&b.mode==12&&b.pmi!==12&&mzn==9&&X.playing){big('老闆發飆了！','先閃開，等牠累了再做');sfx.rumble();shake(.6)}G.boss.position.x=b.on&&b.mode==12?Math.sin(T*50)*.12:0;if(b.on&&b.mode==11&&b.pmi!==11){const nn=tgt(b);let t=nn===myN()?me:null;if(!t)for(const o of peers())if(pn(o.id)===nn)t={x:o.d.p[0],z:o.d.p[2]};if(t){const m=E(S(.6,16,12),lam(0x1d1230));scene.add(m);G.inks.push({m,x:cx+Math.sin(G.byaw)*5,z:cz+Math.cos(G.byaw)*5,tx:t.x,tz:t.z,t:0});sfx.pop([cx,cz])}}b.pmi=b.mode}else for(const w of G.warn)w.visible=false;
     for(let i=G.inks.length-1;i>=0;i--){const p=G.inks[i];p.t+=dt/.95;const u=Math.min(1,p.t);p.m.position.set(lerp(p.x,p.tx,u),lerp(4,.4,u)+Math.sin(u*Math.PI)*3,lerp(p.z,p.tz,u));p.m.scale.setScalar(1+Math.sin(u*20)*.12);if(u>=1){scene.remove(p.m);G.inks.splice(i,1);sfx.splat([p.tx,p.tz]);if(RD(p.tx,p.tz,me.x,me.z)<1.6&&me.y<2&&me.imm<=0&&!(me.hide>0)&&!me.held){if(shielded())sub('墨汁被護盾彈開了',1.4);else{me.ink=4;me.hits++;me.squ=.3;shake(.3);sub(pick(rnd,['滿臉都是墨汁','你現在是墨魚口味','眼前一片黑']),2)}}}}
-    {const k=me.oc,on=mzn==9&&X.playing&&!X.modal&&k>=0&&!flag('t'+k),b=$('cook');b.hidden=!on;if(on){const v=ck[k]||0;b.lastChild.firstChild.style.width=v*100+'%';const t=v>.7?'快烤好了！':v>.35?'翻面翻面！':'連點烤章魚燒';if(b.firstChild.textContent!==t)b.firstChild.textContent=t}}
+    {const k=me.oc,rb=mzn==18&&X.playing&&!X.modal?X.mbar():0,on=rb>0||mzn==9&&X.playing&&!X.modal&&k>=0&&!flag('t'+k),b=$('cook');b.hidden=!on;if(on){const v=rb||ck[k]||0;b.lastChild.firstChild.style.width=v*100+'%';const t=v>.7?'快烤好了！':v>.35?'翻面翻面！':'連點烤章魚燒';if(b.firstChild.textContent!==t)b.firstChild.textContent=t}}
     const e=$('inkk');e.hidden=!(me.ink>0);if(me.ink>0)e.style.opacity=Math.min(.93,me.ink/1.2)}
   {const n=sauced(),on=n9&&!flag('d9'),cam=X.cam.position,[cx,cz]=oc();G.std.forEach(g=>{g.visible=on&&n>2;g.j.rotation.y=T*1.4;g.l.rotation.y=Math.atan2(cam.x-g.position.x,cam.z-g.position.z)});G.tag.forEach((m,k)=>{const h=H[56+k],w=on&&!flag('t'+k)?tpOf(k):0,v=!!w&&h.on&&(h.mode==1||h.mode==2||h.mode==3);m.visible=v;if(!v)return;if(m.w!==w){m.w=w;m.material.map=G.tagT[w-1];m.material.needsUpdate=true}m.position.set(cx+Math.sin(h.yaw)*10.5,3.5+Math.sin(T*4)*.15,cz+Math.cos(h.yaw)*10.5);m.rotation.y=Math.atan2(cam.x-m.position.x,cam.z-m.position.z)});
    G.fr.forEach((g,i)=>{const h=H[142+i],m=on&&h.on?h.mode:0;g.visible=m>0;if(!host&&h.on)h.wr=Math.max(0,(h.wr||0)-dt);if(!m){g.pm=0;return}g.position.set(host?h.x:h.tx,0,host?h.z:h.tz);g.r.material.opacity=m==9?.35+.4*Math.abs(Math.sin(T*(h.wr<.6?22:11))):.75;g.f.forEach((f,q)=>{f.visible=m==1;f.scale.set(1+Math.sin(T*20+q)*.15,1.2+Math.sin(T*17+q*2)*.45,1)});if(g.pm!==m){g.pm=m;if(m==1&&mzn==9&&X.playing){sfx.boom([g.position.x,g.position.z])}}})}

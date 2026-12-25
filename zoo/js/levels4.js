@@ -1,6 +1,6 @@
 // 第 17 關：動物餐廳（一起煮菜）
 // H 的編號：105-107 砧板、108-110 爐子、111-114 盤子、115-118 客人、119 偷菜猴、120 餐廳狀態
-import {kitMesh} from './core.js?v=b6683129';
+import {kitMesh} from './core.js?v=fc4a16c2';
 export default X=>{
 const{THREE,scene,me,H,A,ZONES,sfx,au,rnd,pick,E,S,B,C,lam,glow,clamp,lerp,damp,angd,CH,flag,setF,sub,big,knock,shielded,confetti,hand,bubble,net,avs,$,tone=au.tone}=X;
 const ZI=16,Z0=()=>ZONES[ZI].z0,hyp=Math.hypot,ceil=Math.ceil,RD=(x,z,a,b)=>hyp(x-a,z-b),peers=()=>[...net.peers.values()].filter(o=>o.d?.p),val=h=>(X.host?h.x:h.tx)|0,D='d'+ZI;

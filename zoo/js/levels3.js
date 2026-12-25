@@ -1,6 +1,6 @@
 // 第 14～16 關：動物牆洞、動物百貨電梯、牧場分身術
 // H 的編號：95 大牆、96 電梯狀態、97-99 逃跑的小雞、103 踏板和柵欄、104 牛
-import {solo,pmat} from './models.js?v=b6683129';
+import {solo,pmat} from './models.js?v=fc4a16c2';
 export default X=>{
 const{THREE,scene,me,H,A,ZONES,sfx,au,rnd,pick,E,S,B,C,lam,glow,label,tex,clamp,lerp,damp,angd,rng,hash,shuffle,CH,flag,setF,reg,setR,sub,big,knock,shielded,confetti,hand,bubble,net,avs,$,tone=au.tone}=X;
 const Z0=i=>ZONES[i].z0,hyp=Math.hypot,ceil=Math.ceil,RD=(x,z,a,b)=>hyp(x-a,z-b),peers=()=>[...net.peers.values()].filter(o=>o.d?.p),shake=v=>X.shake(v),my=()=>CH.findIndex(c=>c[0]==X.sp());
