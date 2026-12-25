@@ -1,6 +1,6 @@
 // 第 7～10 關：動物照相館、鏡子迷宮、枕頭大戰、巨大章魚燒
 // X 是主程式借過來的工具；H 的編號：35-39 要拍照的動物、40 搗蛋猴、41 拍照狀態、42 迷宮推牆、43-54 浣熊、55 枕頭戰況、56-63 章魚腳、64 章魚老闆、65-67 道具、68 大毛線球、69 餅乾罐、70 鬧鐘
-import {solo,pmat} from './models.js?v=a07b1a8f';
+import {solo,pmat} from './models.js?v=c0f7b837';
 export default X=>{
 const{THREE,scene,me,H,A,ZONES,nav,sfx,au,rnd,pick,E,S,B,C,lam,glow,label,tex,clamp,lerp,damp,angd,rng,hash,shuffle,CH,flag,setF,reg,setR,sub,big,knock,shielded,confetti,hand,bubble,thumbs,net,pn,myN,avs,$,MOBILE,tone=au.tone}=X;
 const Z0=i=>ZONES[i].z0,hyp=Math.hypot,ceil=Math.ceil,css=c=>'#'+c.toString(16).padStart(6,'0'),RD=(x,z,a,b)=>hyp(x-a,z-b),peers=()=>[...net.peers.values()].filter(o=>o.d?.p);
@@ -17,9 +17,9 @@ function photoSim(i,h,n,ps,dt){const k=i-35;
     if(h.frz>0){h.frz-=dt;h.mode=6;return}h.fr=Math.max(0,(h.fr||0)-dt);const c=ps.map(p=>({p,d:RD(p.x,p.z,h.x,h.z)})).sort((a,b)=>a.d-b.d)[0];if(h.fr>0||c&&c.d<3.4&&!c.p.hd&&c.p.an<0){h.mode=1;let a=c?Math.atan2(h.x-c.p.x,h.z-c.p.z):h.yaw,ok=0;for(const q of[0,.7,-.7,1.5,-1.5,2.6]){const x=clamp(h.x+Math.sin(a+q)*3.5,-29,29),z=clamp(h.z+Math.cos(a+q)*3.5,Z0(6)+4,Z0(6)+41);if(RD(x,z,h.x,h.z)>1.6&&n.clear(h.x,h.z,x,z)){X.go(h,n,x,z,3.5,dt);ok=1;break}}if(!ok)X.go(h,n,0,Z0(6)+20,3.5,dt);h.gx=null}
     else{h.mode=0;if(h.gx==null||RD(h.gx,h.gz,h.x,h.z)<1||h.wt>9){const p=n.random();h.gx=p[0];h.gz=Math.min(p[1],Z0(6)+40);h.wt=0}h.wt+=dt;X.go(h,n,h.gx,h.gz,1.8,dt)}return}
   if(i==40){if(flag('d6')){h.mode=0;return}if(h.mode==4||h.mode==7||h.mode==8)h.mode=0;h.rest=Math.max(0,(h.rest??12)-dt);const pl=[0,1,2,3,4].filter(k=>H[35+k].slot>=0);
-    if(h.mode==9){if(!pl.includes(h.pk)){h.mode=0;h.rest=4;return}if((h.wr-=dt)<=0){h.wr=0;h.mode=1;h.ct=9}}
-    else if(h.mode==1){h.ct-=dt;const q=H[35+h.pk];if(!pl.includes(h.pk)||h.ct<=0){h.mode=0;h.rest=5;return}X.go(h,n,q.x,q.z-1,5.4,dt);if(RD(h.x,h.z,q.x,q.z)<1.7){q.slot=-1;q.mode=1;q.fr=2.6;h.run=4;h.mode=8;h.rest=[15,12,10][Math.min(2,phR())]}}
-    else{if(pl.length&&h.rest<=0&&H[41].mode==0){h.mode=9;h.wr=3;h.pk=pick(rnd,pl)}else{if(h.gx==null||RD(h.gx,h.gz,h.x,h.z)<1||h.wt>9){const p=n.random();h.gx=p[0];h.gz=p[1];h.wt=0}h.wt+=dt;X.go(h,n,h.gx,h.gz,2,dt)}}return}
+    if(h.mode==9){if(!pl.includes(h.pk)){h.mode=0;h.rest=9;return}if((h.wr-=dt)<=0){h.wr=0;h.mode=1;h.ct=9}}
+    else if(h.mode==1){h.ct-=dt;const q=H[35+h.pk];if(!pl.includes(h.pk)||h.ct<=0){h.mode=0;h.rest=10;return}X.go(h,n,q.x,q.z-1,5.4,dt);if(RD(h.x,h.z,q.x,q.z)<1.7){q.slot=-1;q.mode=1;q.fr=2.6;h.run=4;h.mode=8;h.rest=[18,16,14][Math.min(2,phR())]}}
+    else{if(pl.length&&h.rest<=0&&!(h.quiet>0)&&H[41].mode==0){h.mode=9;h.wr=3;h.pk=pick(rnd,pl)}else{if(h.gx==null||RD(h.gx,h.gz,h.x,h.z)<1||h.wt>9){const p=n.random();h.gx=p[0];h.gz=p[1];h.wt=0}h.wt+=dt;X.go(h,n,h.gx,h.gz,2,dt)}}return}
   // 41：都站對、沒人擋鏡頭才會倒數
   h.calm=Math.max(0,(h.calm||0)-dt);if(flag('d6')){h.mode=0;return}const ok=photoOk()==photoNeed(),bl=ps.some(inFrame);h.x=photoOk();
   if(h.mode==2){if((h.wr-=dt)<=0){h.mode=0;for(let k=35;k<40;k++){H[k].slot=-1;H[k].fr=2.5;H[k].mode=1}const r=phR()+1;setR('ph',{r});if(r>=3)setF('d6')}}
