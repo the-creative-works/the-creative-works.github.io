@@ -9,14 +9,14 @@ export default X=>{const{THREE,scene,me,phys,clamp,lerp,damp,angd}=X,hyp=Math.hy
  const own=()=>!!me.bw||X.L3.tpOn()||X.L4.tpOn(),rolling=()=>!!X.L2.roll?.in;
  function cam(c,dt){const z=X.zoneAt(me.z),want=rolling()||!TPZ.has(z)?0:1;k=damp(k,want,want?6:16,dt);if(k<.004)return;
   const sz=clamp(X.size(),.55,1.9),big=.55+.45*sz,up0=clamp(3.1-me.pitch*1.7,1.1,4.7)*big+rideH(),Y=me.yaw+(orb=damp(orb,X.pull()?1.12:0,X.pull()?4:7,dt)),s=Math.sin(Y),co=Math.cos(Y),hy=me.y+HU*Math.min(sz,1.2)+rideH();
-  let D=(R-Math.min(1,orb)*.3)*big,U=up0-Math.min(1,orb)*.75;const top=X.roof(z,me);if(top!==null)U=Math.min(U,top-.35-me.y);
+  const fx=X.far?X.far(dt):0;let D=(R-Math.min(1,orb)*.3+fx*4.6)*big,U=up0-Math.min(1,orb)*.75+fx*3.7;const top=X.roof(z,me);if(top!==null)U=Math.min(U,top-.35-me.y);
   // 背後有牆就把鏡頭往前收，牆壁不會擋住自己
   const px=co*.28,pz=-s*.28;let t=1;for(const q of[0,1,-1])t=Math.min(t,phys.ray(me.x+px*q,hy,me.z+pz*q,me.x-s*D+px*q,me.y+U,me.z-co*D+pz*q,1.5,1.3));
   if(t<1)t=Math.max(.12,t-.3/D);const d=D*t,u=lerp(top!==null?Math.min(3.7*big+rideH(),top-.35-me.y):3.7*big+rideH(),U,t);
   rr=damp(rr,d,d<rr?22:5,dt);uu=damp(uu,u,u<uu?14:7,dt);if(Math.abs(rr-d)>9)rr=d;
   const f=k*k*(3-2*k);near=rr*f<1.05&&uu*f<2.5*sz;
   c.position.set(lerp(c.position.x,me.x-s*rr,f),lerp(c.position.y,me.y+uu+(me.sink>0?-.3:0),f),lerp(c.position.z,me.z-co*rr,f));
-  const w=Math.max(0,1-rr/D),tilt=lerp(-.3,-Math.atan2(uu-.9-rideH(),rr+1),w)+me.pitch*.62;c.rotation.x=lerp(c.rotation.x,clamp(tilt,-1.35,1.1),f);
+  const w=Math.max(0,1-rr/D),tilt=lerp(-.3-fx*.15,-Math.atan2(uu-.9-rideH(),rr+1),w)+me.pitch*.62;c.rotation.x=lerp(c.rotation.x,clamp(tilt,-1.35,1.1),f);
   // 滑倒、翻滾演在動物身上，鏡頭只跟著晃一點
   c.rotation.z=lerp(c.rotation.z,X.sway(),f);
   // 拉扯時鏡頭繞到旁邊，兩邊都看得到
