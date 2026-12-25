@@ -1,6 +1,6 @@
 // 小鎮模型（頂點色）和動物群（一次畫完所有動物）
-import {THREE,b64,clamp} from './core.js?v=c0f7b837';
-import {PETTEX,PETS,STATIC,DATA} from './models-data.js?v=c0f7b837';
+import {THREE,b64,clamp} from './core.js?v=d92abf93';
+import {PETTEX,PETS,STATIC,DATA} from './models-data.js?v=d92abf93';
 const bin=b64(DATA).buffer,cache={};const lin=[];for(let i=0;i<256;i++){const c=i/255;lin.push(c<=.04045?c/12.92:((c+.055)/1.055)**2.4)}
 export const vmat=new THREE.MeshLambertMaterial({vertexColors:true});
 export const info=n=>{const m=STATIC[n];return{x0:m[5][0],x1:m[6][0],z0:m[5][2],z1:m[6][2],h:m[6][1]-m[5][1]}};
@@ -22,7 +22,7 @@ export class Crowd{constructor(scene,max=190){let nv=0,ni=0;for(const s of SP)fo
   add(sp,x=0,z=0,o={}){const a={sp,x,y:0,z,yaw:0,s:1,a:'idle',t:Math.random()*2,rate:1,vis:true,sx:1,rx:0,rz:0,...o};a.i=PETS[sp].p.map((_,i)=>{const id=this.m.addInstance(this.id[sp+i]);this.m.setVisibleAt(id,false);return id});this.l.push(a);return a}
   remove(a){const k=this.l.indexOf(a);if(k<0)return;this.l.splice(k,1);for(const i of a.i)this.m.deleteInstance(i)}
   update(dt,cam,shadow){mO.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);this.fr.setFromProjectionMatrix(mO);const sp=this._s||(this._s=new THREE.Sphere());let nb=0;const cx=cam.position.x,cz=cam.position.z;
-    for(const a of this.l){a.t+=dt*a.rate;const d=Math.hypot(a.x-cx,a.z-cz);sp.center.set(a.x,a.y+.7*a.s,a.z);sp.radius=1.3*a.s;const on=a.vis&&d<(a.far||95)&&(this.fr.intersectsSphere(sp)||(shadow&&d<14));
+    for(const a of this.l){a.t+=dt*a.rate;const d=Math.hypot(a.x-cx,a.z-cz);sp.center.set(a.x,a.y+.7*a.s,a.z);sp.radius=1.3*a.s;const on=a.vis&&!(d<4&&!a.rid&&this.hide?.(a,cx,cam.position.y,cz))&&d<(a.far||95)&&(this.fr.intersectsSphere(sp)||(shadow&&d<14));
       if(on!==a.on){a.on=on;for(const i of a.i)this.m.setVisibleAt(i,on&&!a.ghost)}if(!on)continue;
       e.set(a.rx,a.yaw,a.rz);q.setFromEuler(e);sc.set(a.s*(2-a.sx),a.s*a.sx,a.s*(2-a.sx));if(a.piv){v.set(0,a.piv*a.s,0).applyQuaternion(q);v.set(a.x-v.x,a.y+a.piv*a.s-v.y,a.z-v.z)}else v.set(a.x,a.y,a.z);mB.compose(v,q,sc);for(let i=0;i<a.i.length;i++){partMat(a.sp,a.a,a.t,i,mP);mO.multiplyMatrices(mB,mP);this.m.setMatrixAt(a.i[i],mO)}
       if(!shadow&&d<45){mO.makeScale(a.s,1,a.s);mO.setPosition(a.x,(a.gy||0)+.03,a.z);this.bl.setMatrixAt(nb++,mO)}}

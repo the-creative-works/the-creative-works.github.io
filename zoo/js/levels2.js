@@ -1,6 +1,6 @@
 // 第 11～13 關：上下顛倒屋、夾娃娃機大逃亡、人體保齡球
 // H 的編號：72-74 掃地機器人、76 和 84 爪子、77-82 扭蛋、83 搖機台、85-94 企鵝球瓶
-import {solo} from './models.js?v=c0f7b837';
+import {solo} from './models.js?v=d92abf93';
 export default X=>{
 const{THREE,scene,me,H,A,ZONES,sfx,au,rnd,pick,E,S,B,C,lam,glow,label,tex,clamp,lerp,damp,angd,flag,setF,reg,setR,sub,big,knock,shielded,confetti,hand,bubble,net,pn,myN,avs,$,tone=au.tone}=X;
 const Z0=i=>ZONES[i].z0,hyp=Math.hypot,ceil=Math.ceil,RD=(x,z,a,b)=>hyp(x-a,z-b),peers=()=>[...net.peers.values()].filter(o=>o.d?.p),shake=v=>X.shake(v);
@@ -40,7 +40,7 @@ function housePlayer(dt){const s=ud();if(st===null){st=s;setSolid()}
   if(flag('d10')){if(!A.hoff){A.hoff=1;setSolid()}roll=null;return}A.hoff=0;
   if(s!==st&&!roll){flT=X.clock;roll={t:0,in:inH(me),x:me.x,y:me.y,z:me.z,to:s};sfx.whee();sfx.rumble();shake(.35)}
   if(roll){roll.t+=dt;if(roll.in){me.x=roll.x;me.y=roll.y;me.z=roll.z;me.vy=me.kx=me.kz=0;me.ground=true}
-    if(roll.t>=ROLL){const e=roll;roll=null;st=e.to;setSolid();if(e.in){const eye=X.cam.position.y-me.y;me.x=-e.x;me.yaw=-me.yaw;me.pitch=-me.pitch*.4;me.y=clamp(HH-e.y-2*clamp(eye,.8,1.8),.2,HH-2);me.vy=0;me.ground=false;me.imm=Math.max(me.imm,.5)}for(const f of FUr){f.t=0;f.dn=0}landed=X.clock}}
+    if(roll.t>=ROLL){const e=roll;roll=null;st=e.to;setSolid();if(e.in){const eye=X.eye();me.x=-e.x;me.yaw=-me.yaw;me.pitch=-me.pitch*.4;me.y=clamp(HH-e.y-2*clamp(eye,.8,1.8),.2,HH-2);me.vy=0;me.ground=false;me.imm=Math.max(me.imm,.5)}for(const f of FUr){f.t=0;f.dn=0}landed=X.clock}}
   if(inH(me)&&!roll)for(const f of FUr){if(f.dn===1){f.dn=2;const x=f.x*sg(),z=ha()+f.z,d=RD(x,z,me.x,me.z);if(d<9)shake(.25);if(d<1.7&&me.y<1.6&&me.imm<=0){if(shielded())sub('護盾擋住家具了',1.2);else{me.flat=1.6;me.imm=2.6;me.hits++;sfx.splat();sub(pick(rnd,['被'+f.nm+'壓成薄片','「小心頭上」','家具：「我也不想」']),2)}}}
     if(f.dn>=1&&me.y<1.5){const x=f.x*sg(),z=ha()+f.z;push(x-f.w,x+f.w,z-f.d,z+f.d)}}
   if(inH(me)&&!roll&&me.y>HH-1.75){me.y=HH-1.75;me.vy=Math.min(0,me.vy)}

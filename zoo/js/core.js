@@ -1,6 +1,6 @@
 // 基礎工具：亂數、貼圖、食物與車子模型、碰撞、尋路
 import * as THREE from 'three';
-import {TEX,MODELS,BIN} from './kit-data.js?v=c0f7b837';
+import {TEX,MODELS,BIN} from './kit-data.js?v=d92abf93';
 export {THREE};
 export const MOBILE=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad/i.test(navigator.userAgent);
 export const clamp=(x,a,b)=>x<a?a:x>b?b:x, lerp=(a,b,t)=>a+(b-a)*t;
@@ -58,10 +58,10 @@ export class Phys{constructor(){this.g=new Map();this.all=[]}
   add(c){c.on=true;this.all.push(c);for(let i=Math.floor(c.x0/4);i<=Math.floor(c.x1/4);i++)for(let j=Math.floor(c.z0/4);j<=Math.floor(c.z1/4);j++){const k=i*10000+j;(this.g.get(k)||this.g.set(k,[]).get(k)).push(c)}return c}
   near(x,z,r,out=[]){out.length=0;for(let i=Math.floor((x-r)/4);i<=Math.floor((x+r)/4);i++)for(let j=Math.floor((z-r)/4);j<=Math.floor((z+r)/4);j++){const a=this.g.get(i*10000+j);if(a)for(const c of a)if(c.on&&!out.includes(c))out.push(c)}return out}
   // 線段是否被擋住；回傳最近的比例 (1 = 沒擋)
-  ray(ax,ay,az,bx,by,bz,minH=0){const dx=bx-ax,dy=by-ay,dz=bz-az;let best=1;const seen=this._s||(this._s=new Set());seen.clear();
+  ray(ax,ay,az,bx,by,bz,minH=0,minW=0){const dx=bx-ax,dy=by-ay,dz=bz-az;let best=1;const seen=this._s||(this._s=new Set());seen.clear();
     const len=Math.hypot(dx,dz),n=Math.max(1,Math.ceil(len/2));
     for(let s=0;s<=n;s++){const a=this.g.get(Math.floor((ax+dx*s/n)/4)*10000+Math.floor((az+dz*s/n)/4));if(!a)continue;
-      for(const c of a){if(!c.on||c.ghost||seen.has(c)||c.y1-c.y0<minH)continue;seen.add(c);let t0=0,t1=best;
+      for(const c of a){if(!c.on||c.ghost||seen.has(c)||c.y1-c.y0<minH||Math.max(c.x1-c.x0,c.z1-c.z0)<minW)continue;seen.add(c);let t0=0,t1=best;
         const T=(o,d,l,h)=>{if(Math.abs(d)<1e-7)return o>=l&&o<=h;let a=(l-o)/d,b=(h-o)/d;if(a>b){const q=a;a=b;b=q}if(a>t0)t0=a;if(b<t1)t1=b;return t0<=t1};
         if(T(ax,dx,c.x0,c.x1)&&T(ay,dy,c.y0,c.y1)&&T(az,dz,c.z0,c.z1)&&t0<best)best=t0}}return best}
   // 角色移動：回傳是否著地
