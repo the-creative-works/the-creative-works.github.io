@@ -1,6 +1,6 @@
 // 第 7～10 關：動物照相館、鏡子迷宮、枕頭大戰、巨大章魚燒
 // X 是主程式借過來的工具；H 的編號：35-39 要拍照的動物、40 搗蛋猴、41 拍照狀態、42 迷宮推牆、43-54 浣熊、55 枕頭戰況、56-63 章魚腳、64 章魚老闆、65-67 道具、68 大毛線球、69 餅乾罐、70 鬧鐘
-import {solo,pmat} from './models.js?v=e4308a21';
+import {solo,pmat} from './models.js?v=a07b1a8f';
 export default X=>{
 const{THREE,scene,me,H,A,ZONES,nav,sfx,au,rnd,pick,E,S,B,C,lam,glow,label,tex,clamp,lerp,damp,angd,rng,hash,shuffle,CH,flag,setF,reg,setR,sub,big,knock,shielded,confetti,hand,bubble,thumbs,net,pn,myN,avs,$,MOBILE,tone=au.tone}=X;
 const Z0=i=>ZONES[i].z0,hyp=Math.hypot,ceil=Math.ceil,css=c=>'#'+c.toString(16).padStart(6,'0'),RD=(x,z,a,b)=>hyp(x-a,z-b),peers=()=>[...net.peers.values()].filter(o=>o.d?.p);
