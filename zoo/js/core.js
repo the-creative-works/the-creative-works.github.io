@@ -1,6 +1,6 @@
 // 基礎工具：亂數、貼圖、食物與車子模型、碰撞、尋路
 import * as THREE from 'three';
-import {TEX,MODELS,BIN} from './kit-data.js?v=d92abf93';
+import {TEX,MODELS,BIN} from './kit-data.js?v=7297e120';
 export {THREE};
 export const MOBILE=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad/i.test(navigator.userAgent);
 export const clamp=(x,a,b)=>x<a?a:x>b?b:x, lerp=(a,b,t)=>a+(b-a)*t;
