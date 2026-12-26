@@ -1,5 +1,5 @@
 // 浣熊的臉：黑眼罩、白眉毛、白嘴巴、黑鼻子。套在灰色的身體上，跟貓熊分得出來
-import {THREE} from './core.js?v=ffb3fbd3';
+import {THREE} from './core.js?v=ea43810e';
 export const RGRAY=new THREE.Color(1.75,1.62,1.55);
 let F=null;export function raccoonFace(){if(F)return F;const P=[],N=[],C=[],I=[],c=new THREE.Color(),add=(g,col,x,y,z,sx=1,sy=1,sz=1,rz=0)=>{g=g.clone().applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0,rz)),new THREE.Vector3(sx,sy,sz)));const o=P.length/3,p=g.attributes.position,n=g.attributes.normal,ix=g.index;c.setHex(col);for(let i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));C.push(c.r,c.g,c.b)}for(let i=0;i<ix.count;i++)I.push(ix.getX(i)+o)};
  const s=new THREE.SphereGeometry(1,18,12);

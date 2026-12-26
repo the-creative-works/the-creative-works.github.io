@@ -1,8 +1,8 @@
 // 第 7～10 關：動物照相館、鏡子迷宮、枕頭大戰、巨大章魚燒
 // X 是主程式借過來的工具；H 的編號：35-39 要拍照的動物、40 搗蛋猴、41 拍照狀態、42 迷宮推牆、43-54 浣熊、55 枕頭戰況、56-63 章魚腳、64 章魚老闆、65-67 道具、68 大毛線球、69 餅乾罐、70 鬧鐘
-import {solo,pmat} from './models.js?v=ffb3fbd3';
-import {takoG} from './tako.js?v=ffb3fbd3';
-import {RGRAY,raccoonFace,faceMat,tailMat,tailGeo} from './raccoon.js?v=ffb3fbd3';
+import {solo,pmat} from './models.js?v=ea43810e';
+import {takoG} from './tako.js?v=ea43810e';
+import {RGRAY,raccoonFace,faceMat,tailMat,tailGeo} from './raccoon.js?v=ea43810e';
 export default X=>{
 const{THREE,scene,me,H,A,ZONES,nav,sfx,au,rnd,pick,E,S,B,C,lam,glow,label,tex,clamp,lerp,damp,angd,rng,hash,shuffle,CH,flag,setF,reg,setR,sub,big,knock,shielded,confetti,hand,bubble,thumbs,net,pn,myN,avs,$,MOBILE,tone=au.tone}=X;
 const Z0=i=>ZONES[i].z0,hyp=Math.hypot,ceil=Math.ceil,css=c=>'#'+c.toString(16).padStart(6,'0'),RD=(x,z,a,b)=>hyp(x-a,z-b),peers=()=>[...net.peers.values()].filter(o=>o.d?.p);
@@ -95,6 +95,7 @@ function onEv(p,e){const[,t,a,b]=e;
 // 枕頭大砲打得到誰：正前方最近的一隻
 const ray=(x,z,y)=>{let b=-1,bd=19;for(let k=43;k<55;k++){const h=H[k];if(!(h.mode>0)||h.mode==3)continue;const dx=h.x-x,dz=h.z-z,f=dx*Math.sin(y)+dz*Math.cos(y),l=Math.abs(dx*Math.cos(y)-dz*Math.sin(y));if(f>0&&f<bd&&l<1.1+f*.06){bd=f;b=k}}return b};
 // 角色技能在枕頭大戰也打得到浣熊
+function give(p,R){if(X.zoneAt(p.z)!=8||H[55].mode!=1)return;for(let k=43;k<55;k++){const h=H[k],dx=h.x-p.x,dz=h.z-p.z;if(!h.on||!(h.mode>0)||h.mode==3||hyp(dx,dz)>R)continue;const l=hyp(dx,dz)||1,king=h.mode==4||h.mode==5||h.mode>10;if(h.mode==2||h.mode==5)H[55].x=Math.min(6,H[55].x+1);if(king){if(h.mode==5)h.mode=4;h.st=.6}else{h.vx=dx/l;h.vz=dz/l;h.mode=3;h.wr=.95}}}
 function onSk(p,c){const R={0:5,8:5.5,2:7,6:6.5,9:4}[c];if(R&&X.zoneAt(p.z)==8)for(let k=43;k<55;k++){const h=H[k],dx=h.x-p.x,dz=h.z-p.z;if(hyp(dx,dz)<R)hitR(h,dx,dz,p)}}
 function onStep(p){if((p.sa==1||p.sa==4||p.sa==7)&&X.zoneAt(p.z)==8)for(let k=43;k<55;k++){const h=H[k],dx=h.x-p.x,dz=h.z-p.z;if(hyp(dx,dz)<2.7)hitR(h,dx,dz,p)}}
 // ======================== 玩家 ========================
@@ -271,4 +272,4 @@ let ptx=null;const pilT=()=>ptx||(ptx=tex(256,192,g=>{g.fillStyle='#fffaf0';g.fi
 let pmt=null;const pilM=()=>{const g=new THREE.Group(),m=E(pilG(),pmt||(pmt=lam(0xffffff,{map:pilT()})));g.add(m);const pt=[];for(let k=0;k<4;k++)for(let i=0;i<14;i++){const t=i/14*2-1,[u,v]=[[t,-1],[1,t],[-t,1],[-1,-t]][k];{const k=1-.1*Math.pow(Math.abs(u*v),3);pt.push(new THREE.Vector3(u*k*(1-.05*(1-v*v))*.5,v*k*(1-.06*(1-u*u))*.35,0))}}g.add(E(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pt,true),112,.016,6,true),lam(0xff86b3)));return g};
 const holdM=raw=>{if(!raw&&me.pw?.k==2){const c=new THREE.Group(),p=prop(2);p.rotation.y=Math.PI;p.scale.setScalar(.25);p.position.set(.08,-.06,0);c.add(p);return c}const g=pilM();g.scale.setScalar(raw?1:me.pw?.k==1?.5:.42);return g};
 const eq=z=>z==6?null:z==8&&!flag('d8')?'p':null;
-return{sim,onEv,onSk,onStep,player,use,tests,ele,eleDo,eleLeft:()=>left('el'+X.zoneAt(me.z)),objective,tip,leg,targets,danger,help,build,vis,reset,gen,holdM,eq,IK,PA,swing,feather,mz,mq,mzA,CL,DX,spot,shots,slotOf,phR,pwR,oc,segD,sauced,STD,tpOf,TPN,wallZ,movers,inRoom}};
+return{sim,onEv,onSk,give,onStep,player,use,tests,ele,eleDo,eleLeft:()=>left('el'+X.zoneAt(me.z)),objective,tip,leg,targets,danger,help,build,vis,reset,gen,holdM,eq,IK,PA,swing,feather,mz,mq,mzA,CL,DX,spot,shots,slotOf,phR,pwR,oc,segD,sauced,STD,tpOf,TPN,wallZ,movers,inRoom}};

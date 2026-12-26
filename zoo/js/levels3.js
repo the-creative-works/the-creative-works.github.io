@@ -1,6 +1,6 @@
 // 第 14～16 關：動物牆洞、動物百貨電梯、牧場分身術
 // H 的編號：95 大牆、96 電梯狀態、97-99 逃跑的小雞、103 踏板和柵欄、104 牛
-import {solo,pmat} from './models.js?v=ffb3fbd3';
+import {solo,pmat} from './models.js?v=ea43810e';
 export default X=>{
 const{THREE,scene,me,H,A,ZONES,sfx,au,rnd,pick,E,S,B,C,lam,glow,label,tex,clamp,lerp,damp,angd,rng,hash,shuffle,CH,flag,setF,reg,setR,sub,big,knock,shielded,confetti,hand,bubble,net,avs,$,tone=au.tone}=X;
 const Z0=i=>ZONES[i].z0,hyp=Math.hypot,ceil=Math.ceil,RD=(x,z,a,b)=>hyp(x-a,z-b),peers=()=>[...net.peers.values()].filter(o=>o.d?.p),shake=v=>X.shake(v),my=()=>CH.findIndex(c=>c[0]==X.sp());
@@ -51,7 +51,7 @@ const RZ=()=>Z0(15),PD=[[0,8.5,15],[1,-10,32],[1,10,32],[2,-10,47],[2,10,47],[2,
 let rec=null;const cln=[];const cPos=c=>{const n=c.d.length-1,u=Math.min(n,c.t*10),i=Math.min(n-1,Math.floor(u)),f=u-i,a=c.d[Math.max(0,i)],b=c.d[Math.min(n,i+1)];return[lerp(a[0],b[0],f),lerp(a[1],b[1],f),a[2],u<n&&hyp(a[0]-b[0],a[1]-b[1])>.05]};
 const allC=()=>{const l=cln.map(c=>{const p=cPos(c);return{x:p[0],z:p[1],own:c}});for(const o of peers())if(Array.isArray(o.d.cl))for(const q of o.d.cl.slice(0,2))if(Array.isArray(q)&&q.slice(0,2).every(Number.isFinite))l.push({x:q[0],z:q[1]});return l};
 function ranchSim(i,h,ps,dt){if(flag('d15')){h.mode=0;return}const z0=RZ();if(i==103){h.mode=1;const b=[...ps.filter(p=>p.y<.7),...allC()];let m=0;PD.forEach((p,k)=>{if(b.some(q=>RD(q.x,q.z,p[1],z0+p[2])<1.35))m|=1<<k});h.x=m;h.gt??=[0,0,0];let g=0;for(let k=0;k<3;k++){h.hd??=[0,0,0];if(PD.every((p,j)=>p[0]!=k||m>>j&1)){h.hd[k]+=dt;if(h.hd[k]>1.8)h.gt[k]=4.5}else h.hd[k]=Math.max(0,h.hd[k]-dt*.5);h.gt[k]-=dt;if(h.gt[k]>0){g|=1<<k;if(ps.some(p=>p.z>z0+GTZ[k]+.9&&p.z<z0+GTZ[k]+8)){if(k==2){setF('w2');setF('d15')}else setF('w'+k)}}}h.mv=g;return}
-  const l=ps.filter(p=>!p.imm&&!p.hd&&Math.abs(p.x)<13&&stg(p.z)>0&&p.z<z0+53);h.rest=(h.rest??4)-dt;if(h.mode==0){if(!l.length||h.rest>0)return;const c=[...l,...allC().filter(c=>stg(c.z)>0)],t=pick(rnd,c),s=stg(t.z);h.s=s;h.x=t.x>0?-11.5:11.5;h.z=clamp(t.z+(rnd()-.5)*4,z0+[0,24,40][s],z0+[0,36,51][s]);h.mode=9;h.wr=3;h.tt=t;h.ti=t.id??null;return}
+  const l=ps.filter(p=>!p.imm&&!p.hd&&Math.abs(p.x)<13&&stg(p.z)>0&&p.z<z0+53);h.rest=(h.rest??4)-dt;if(h.mode==0){if(!l.length||h.rest>0)return;const c=[...l.filter(p=>p.sp!='cat'),...allC().filter(c=>stg(c.z)>0)];if(!c.length)return;const t=pick(rnd,c),s=stg(t.z);h.s=s;h.x=t.x>0?-11.5:11.5;h.z=clamp(t.z+(rnd()-.5)*4,z0+[0,24,40][s],z0+[0,36,51][s]);h.mode=9;h.wr=3;h.tt=t;h.ti=t.id??null;return}
   if(h.mode==9){const t=h.ti!=null?ps.find(p=>p.id===h.ti):h.tt;if(t&&h.wr>.6)h.yaw=Math.atan2(t.x-h.x,t.z-h.z);if((h.wr-=dt)<=0){h.mode=1;h.wr=1.7}return}
   if(h.mode==1){h.mv=15;const x=h.x+Math.sin(h.yaw)*15*dt,z=h.z+Math.cos(h.yaw)*15*dt;h.x=clamp(x,-12,12);h.z=clamp(z,z0+[0,23.5,39.5][h.s],z0+[0,36.5,51.5][h.s]);if((h.wr-=dt)<=0||Math.abs(x)>12){h.mode=0;h.mv=0;h.rest=X.solo?8.5:7}}}
 function endRec(){const r=rec;rec=null;if(!r||r.d.length<4)return;cln.push({d:r.d,t:0});if(cln.length>2)cln.shift();me.x=r.x;me.z=r.z;me.y=0;me.vy=me.kx=me.kz=0;me.imm=1;sfx.boing();confetti(me.x,1.2,me.z,20);sub(pick(rnd,['分身出動！','你的分身比你認真','分身：「又是我」']),1.8)}

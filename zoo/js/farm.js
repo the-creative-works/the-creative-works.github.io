@@ -8,7 +8,7 @@ const T=[
  {k:'fox',n:'狐狸',c:'隻',s:.82,v:7.1,f:1.7,run:3.5,rs:1.75,ids:[126,127,140,141],p:'lion',pn:'獅子',ps:1.5,pv:5.1}];
 export const isA=i=>i<6||i>120&&i<132||i==140||i==141,ty=i=>T.find(t=>t.ids.includes(i));
 const OUT=[[27,5],[27,54],[-27,6],[-26,55],[4,57]],TL=14;
-import {RGRAY,raccoonFace,faceMat,tailMat,tailGeo} from './raccoon.js?v=ffb3fbd3';
+import {RGRAY,raccoonFace,faceMat,tailMat,tailGeo} from './raccoon.js?v=ea43810e';
 export default X=>{const{THREE,scene,me,A,sfx,au,rnd,pick,E,S,lam,clamp,flag,setF,sub,confetti,bubble}=X,hyp=Math.hypot,RD=(x,z,a,b)=>hyp(x-a,z-b),G={};
  let evN=0;const ev=(...a)=>{me.nx=[...(me.nx||[]),[evN=(me.nx?.at(-1)?.[0]||evN)+1,...a]].slice(-5)};
  // 抓到、被叼走都只加記號，不會消失，這樣大家連線才會一致
@@ -31,6 +31,8 @@ export default X=>{const{THREE,scene,me,A,sfx,au,rnd,pick,E,S,lam,clamp,flag,set
  function onEv(p,e){const h=H();if(h.mode!=2||RD(p.x,p.z,h.x,h.z)>9)return;if(e[1]==52){h.tug=.85;h.tp={x:p.x,z:p.z}}if(e[1]==51){const q=X.H[h.pr];q.x=A.pen[0];q.z=A.pen[1];h.mode=3;h.wr=3;h.rest=start()+9}}
  // 技能：還沒咬到就趕走，已經叼走就讓牠停一下
  function onSk(p,c){const h=H(),R={0:7,8:8,2:11,6:9,9:6}[c];if(!R||RD(h.x,h.z,p.x,p.z)>R)return;if(h.mode==9||h.mode==1){h.mode=3;h.wr=3;h.rest=start()+4}else if(h.mode==2){h.tug=1.6;h.tp=null}}
+ // 老虎衝刺、大象噴水：碰到就放棄這次，叼走的也會放下
+ function give(p,R){const h=H();if(!h.on||RD(h.x,h.z,p.x,p.z)>R)return;if(h.mode==9||h.mode==1){h.mode=3;h.wr=3;h.rest=start()+4}else if(h.mode==2){const q=X.H[h.pr];q.x=A.pen[0];q.z=A.pen[1];h.mode=3;h.wr=3;h.rest=start()+9}}
  const biting=i=>H().mode==2&&Math.round(H().mv)==i;
  // ======================== 玩家 ========================
  // 搶回來的難度：越後面的掠食者力氣越大（每下加多少、每秒掉多少）
@@ -65,4 +67,4 @@ export default X=>{const{THREE,scene,me,A,sfx,au,rnd,pick,E,S,lam,clamp,flag,set
   const pi=Math.round(h.mv);if(md==2&&on&&!(pi>127&&pi<132)&&me.hv[pi]){const a=me.hv[pi],p=T[s].ps;a.x=h.x+Math.sin(h.yaw)*.85*p;a.z=h.z+Math.cos(h.yaw)*.85*p;a.y=.55*p;a.yaw=h.yaw+1.57;a.a='run';a.rate=2.6;a.rz=.35;a.sq=0;if(tw>0){tugP(a,h,p,Tm)}pk=pi}else if(pk&&me.hv[pk]){me.hv[pk].rz=0;me.hv[pk].rx=0;pk=0}{const v=on&&tw>0&&md==2;G.rp.visible=v;if(v){const dx=me.x-h.x,dz=me.z-h.z,d=hyp(dx,dz)||1;G.rp.position.set((me.x+h.x)/2,.1,(me.z+h.z)/2);G.rp.rotation.y=Math.atan2(dx,dz);G.rp.children.forEach((m,i)=>{const s=i%2?1:-1,k=(Tm*2.6+i*.17)%1;m.position.set((i%3-1)*.55,.3+k*1.5,s*(d*.28+k*.5));m.scale.setScalar(.5+.8*(1-k));m.rotation.z=Tm*7+i})}}
   const bv=on&&mz==0&&md==2&&RD(h.x,h.z,me.x,me.z)<9;G.bar.visible=bv;if(bv){G.bar.position.set(h.x,1.9*T[s].ps+1.35,h.z);if(tw>0){G.bar.position.set((h.x+me.x)/2,2.75,(h.z+me.z)/2);G.bar.scale.setScalar(1.15+tap*.12)}else G.bar.scale.setScalar(1);G.bar.quaternion.copy(X.cam.quaternion);G.fl.scale.x=Math.max(.001,Math.min(1,gb))}}
  function reset(){evN=me.nx?.at(-1)?.[0]||evN;gb=0;pm0=0;gone=0;Object.assign(H(),{mode:0,wr:0,mv:0,pr:0,rest:start(),sg:undefined,tug:0,x:27,z:54,tx:27,tz:54,gx:null,ex:OUT[0]})}
- return{T,left,stage,got,put,lose,biting,active:i=>T.indexOf(ty(i))<=stage(),free,objective,tip,pred,onEv,onSk,player,tests,danger,targets,build,vis,reset,holdM,pulling,get tap(){return tap},get gb(){return gb}}};
+ return{T,left,stage,got,put,lose,biting,active:i=>T.indexOf(ty(i))<=stage(),free,objective,tip,pred,onEv,onSk,give,player,tests,danger,targets,build,vis,reset,holdM,pulling,get tap(){return tap},get gb(){return gb}}};

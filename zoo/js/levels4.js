@@ -1,6 +1,6 @@
 // 第 17 關：動物餐廳（一起煮菜）
 // H 的編號：105-107 砧板、108-110 爐子、111-114 盤子、115-118 客人、119 偷菜猴、120 餐廳狀態
-import {kitMesh} from './core.js?v=ffb3fbd3';
+import {kitMesh} from './core.js?v=ea43810e';
 export default X=>{
 const{THREE,scene,me,H,A,ZONES,sfx,au,rnd,pick,E,S,B,C,lam,glow,clamp,lerp,damp,angd,CH,flag,setF,sub,big,knock,shielded,confetti,hand,bubble,net,avs,$,tone=au.tone}=X;
 const ZI=16,Z0=()=>ZONES[ZI].z0,hyp=Math.hypot,ceil=Math.ceil,RD=(x,z,a,b)=>hyp(x-a,z-b),peers=()=>[...net.peers.values()].filter(o=>o.d?.p),val=h=>(X.host?h.x:h.tx)|0,D='d'+ZI;
@@ -34,11 +34,12 @@ if(h.mode==1){h.wr-=dt;if(h.wr<=0){h.mode=3;h.wr=3.2;s.ms=(s.ms||0)+1;rate(s,s.x
 const RUNP=[[-6.3,15],[6.3,15],[6.3,27.5],[-6.3,27.5]],MG=[.15,.12,.092],MDc=[.24,.31,.4],mk5=()=>H[119].on&&H[119].mode==5,mGot=()=>Math.floor(Math.round(H[119].mv)/10),mDf=()=>clamp(Math.round(H[119].mv)%10,0,2);
 function backTo(h){const c=h.got,k=h.k,l=k<108?[105,106,107]:k<111?[108,109,110]:[111,112,113,114],t=[k,...l].find(q=>k>107&&k<111?H[q].mode==0:!H[q].x);if(t===undefined)return;H[t].x=c;if(k>107&&k<111){H[t].mode=2;H[t].wr=HOLDT}else H[t].mode=0}
 const pos=i=>i<108?BD[i-105]:i<111?ST[i-108]:PL[i-111];
-function onEv(p,e){{const m=H[119];if((e[1]==41||e[1]==42)&&m.mode==5&&RD(p.x,p.z,m.x,m.z)<7){if(e[1]==41){m.tug=.9;m.tp={x:p.x,z:p.z}}else{backTo(m);m.mode=4;m.wr=3;m.got=0;m.mv=0}}}if(e[1]!=40)return;const[,,k,a,c]=e,h=H[k];if(!h||k<105||k>118)return;
+function onEv(p,e){{const m=H[119];if((e[1]==41||e[1]==42)&&m.mode==5&&RD(p.x,p.z,m.x,m.z)<7){if(e[1]==41){m.tug=.9;m.tp={x:p.x,z:p.z}}else{backTo(m);m.mode=4;m.wr=4;m.got=0;m.mv=0}}}if(e[1]!=40)return;const[,,k,a,c]=e,h=H[k];if(!h||k<105||k>118)return;
   if(k<108){if(a==1&&!h.x)h.x=c;if(a==2&&h.x>0&&h.x<10&&++h.mode>=3){h.x+=10;h.mode=0}if(a==3)h.x=h.mode=0;if(a==1)h.mode=0}
   else if(k<111){if(a==1&&h.mode==0){h.x=c;h.mode=1;h.wr=COOK[c==12?0:1]}if(a==3&&h.mode==2){h.mode=0;h.x=0}if(a==4&&h.mode==3){h.mode=0;h.x=0}}
   else if(k<115){if(a==1&&BIT[c]&&!(h.x&BIT[c]))h.x|=BIT[c];if(a==3||a==5)h.x=0}
   else if(a==6&&h.mode==1&&h.x==c){h.wt0=h.wr;h.mode=2;h.wr=2.4;const s=H[120];const u=h.wt0/(h.pt||80);rate(s,u>.47?.5:u>.2?0:-.5);s.x=Math.min(s.mv,s.x+1)}}
+function giveUp(p,R){const h=H[119];if(!h.on||X.zoneAt(p.z)!=ZI||RD(h.x,h.z,p.x,p.z)>R)return;if(h.mode==5){backTo(h);h.mode=4;h.wr=4;h.got=0}else if(h.mode==1||h.mode==9){h.mode=4;h.wr=3;h.got=0}}
 function onSk(p,c){if(c==6)for(let k=108;k<111;k++)if(H[k].mode==3&&RD(ST[k-108][0],Z0()+ST[k-108][1],p.x,p.z)<8)H[k].mode=H[k].x=0;const R={0:6,8:7,2:9,6:7,9:5}[c],h=H[119];if(R&&(h.mode==1||h.mode==9)&&RD(h.x,h.z,p.x,p.z)<R+2){h.mode=4;h.wr=3;h.got=0}if(R&&h.mode==5&&RD(h.x,h.z,p.x,p.z)<R+2){h.tug=1.8;h.tp=null}}
 // ======================== 玩家 ========================
 const lock={};const free=k=>!(lock[k]>X.clock),act=(k,a,c=0)=>{lock[k]=X.clock+.55;ev(40,k,a,c)},give=c=>{me.ck=c;hand()};
@@ -66,7 +67,7 @@ function todo(){if(!inK(me)||me.spin>0||X.modal)return null;const c=me.ck||0,z0=
 let mb=0,tw=0,tgT=0,mp=0,mg=0,mTap=0;const bar=()=>mk5()&&(tw>0||mb>0)?Math.max(.01,mb):0;
 function monk(dt,z){const h=H[119],df=mDf();mTap=Math.max(0,mTap-dt*5);tgT-=dt;mb=Math.max(0,mb-dt*(tw>0?MDc[df]:.5));tw=Math.max(0,tw-dt);if(!mk5()||z!=ZI){tw=0;mb=0}
   if(tw>0){const dx=me.x-h.x,dz=me.z-h.z,sd=Math.abs(h.x)>5?-Math.sign(h.x):dx<0?-1:1;me.x+=(h.x+sd*2.5-me.x)*Math.min(1,dt*9);me.z+=(h.z-me.z)*Math.min(1,dt*9);me.yaw=Math.atan2(-dx,-dz)}
-  if(z==ZI&&X.playing&&h.on&&mp!==h.mode){if(h.mode==5){mg=mGot();sfx.no();sub(`猴子偷走${cn(mg)}了！${['牠力氣很小','','這隻力氣超大！'][df]}`,2.2)}if(mp==5&&h.mode==4){if(h.won||mWon>X.clock){sfx.big();confetti(h.x,1.4,h.z,26,6);sub(`${cn(mg)}搶回來了，放回原位`,2)}else sub('被牠吃掉了，評價下降',2)}mp=h.mode}}
+  if(z==ZI&&X.playing&&h.on&&mp!==h.mode){if(h.mode==5){mg=mGot();sfx.no();sub(`猴子偷走${cn(mg)}了！${['牠力氣很小','','這隻力氣超大！'][df]}`,2.2)}if(mp==5&&h.mode==4){if(h.wr>3.05||mWon>X.clock){sfx.big();confetti(h.x,1.4,h.z,26,6);sub(`${cn(mg)}搶回來了，放回原位`,2)}else sub('被牠吃掉了，評價下降',2)}mp=h.mode}}
 let mWon=-9;
 function player(dt,z){monk(dt,z);if(z!=ZI||flag(D)){if(me.ck){me.ck=0;hand()}oS=-1;cur=null;wk=0;return}if(me.spin>0&&me.ck){give(0);sub('手上的東西飛出去了',1.6)}
   cur=tw>0?null:todo();if(!cur){zk='';zt=0;wk=0}else{if(cur.k!==zk){zk=cur.k;zt=0}zt+=dt;wk=cur.w;if(wk==1){me.x=damp(me.x,cur.q.x,14,dt);me.z=damp(me.z,Z0()+cur.q.z+.25,14,dt)}if(cur.f&&zt>=cur.d){zt=0;cur.f()}}
@@ -152,4 +153,4 @@ const on=Math.abs(mzn-ZI)<=1&&X.playing!==undefined,T=X.clock,dn=flag(D),hc=X.ho
 // 朋友頭上頂著的食材
 function av(v,d){const c=Number.isInteger(d.ck)&&d.ck>0&&d.ck<=200?d.ck:0;if(v.ckc!==c){v.ckc=c;if(v.ckm)scene.remove(v.ckm);v.ckm=null;if(c){v.ckm=mk(c);v.ckm.scale.setScalar(.8);scene.add(v.ckm)}}if(v.ckm){v.ckm.position.set(v.a.x,v.a.y+v.ol.top*v.a.s+.38,v.a.z);v.ckm.rotation.y=v.a.yaw}const k=X.zoneAt(v.a.z)==ZI&&!flag(D);if(k&&!v.hat){v.hat=mkHat();v.hat.position.y=v.ol.top-.06;v.ol.add(v.hat)}if(v.hat)v.hat.visible=k;const w=k&&[1,2,3].includes(d.rn)?d.rn:0,yw=w==1?0:Math.PI/2;if(w){v.ol.rotation.set(0,yw,0);work(v.ol,w,X.clock)}v.tl=tool(v.tl,w,v.a.x,v.a.y,v.a.z,yw,X.clock)}
 function reset(){evN=me.nx?.at(-1)?.[0]||evN;for(let i=105;i<121;i++)Object.assign(H[i],{x:0,z:0,mode:0,wr:0,mv:0,yaw:0,ti:null,rest:26,got:0,sp:0,ms:0,nt:1,pm:undefined});for(let i=105;i<121;i++){H[i].tx=0;H[i].tz=0}me.ck=0;wk=0;cur=null;zk='';mb=tw=0;mp=0;mWon=-9;oS=-1;om=[];Object.assign(H[120],{z:3,tz:3,hl:undefined,lp:undefined});bigT=0;tk=['','','',''];sm.length=0;for(const k in lock)delete lock[k]}
-return{tug:()=>tw>0,bar,mk5,mDf,tpOn,cam,get wk(){return wk},get cur(){return cur},ZN,sim,onEv,onSk,player,tests,objective,tip,targets,danger,help,vis,build,reset,av,holdK,ic,CR,BD,ST,PL,CU,SZ,TR,DISH,BIT,val,isDish,inK}};
+return{tug:()=>tw>0,bar,mk5,mDf,tpOn,cam,get wk(){return wk},get cur(){return cur},ZN,sim,onEv,onSk,giveUp,player,tests,objective,tip,targets,danger,help,vis,build,reset,av,holdK,ic,CR,BD,ST,PL,CU,SZ,TR,DISH,BIT,val,isDish,inK}};

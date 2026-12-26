@@ -1,5 +1,5 @@
 // 章魚燒：金黃小球＋醬汁、美乃滋、海苔粉、柴魚片（一整顆合成一個模型）
-import {THREE} from './core.js?v=ffb3fbd3';
+import {THREE} from './core.js?v=ea43810e';
 let F=null;export function takoG(){if(F)return F;const P=[],N=[],C=[],I=[],c=new THREE.Color(),q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0),n=new THREE.Vector3();
  const add=(g,col,m)=>{g=(g.index?g:g).clone().applyMatrix4(m);const o=P.length/3,p=g.attributes.position,r=g.attributes.normal;c.setHex(col);for(let i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(r.getX(i),r.getY(i),r.getZ(i));C.push(c.r,c.g,c.b)}for(let i=0;i<g.index.count;i++)I.push(g.index.getX(i)+o)};
  const M=(x,y,z,sx=1,sy=sx,sz=sx,Q=q.identity())=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),Q.clone(),new THREE.Vector3(sx,sy,sz));

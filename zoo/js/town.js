@@ -1,8 +1,8 @@
 // 動物小鎮地圖：農場、市集、公園、舞台、大街
-import {THREE,MOBILE,rng,pick,lam,glow,tex,noise,label,kitGeo,kitMat,kitInfo,Boxes,Phys,Nav,FONT,E,S,B,C} from './core.js?v=ffb3fbd3';
-import mkHouse from './house.js?v=ffb3fbd3';
-import mkKitchen from './kitchen.js?v=ffb3fbd3';
-import {geo,info,vmat} from './models.js?v=ffb3fbd3';
+import {THREE,MOBILE,rng,pick,lam,glow,tex,noise,label,kitGeo,kitMat,kitInfo,Boxes,Phys,Nav,FONT,E,S,B,C} from './core.js?v=ea43810e';
+import mkHouse from './house.js?v=ea43810e';
+import mkKitchen from './kitchen.js?v=ea43810e';
+import {geo,info,vmat} from './models.js?v=ea43810e';
 export const ZONES=[{n:'雞飛狗跳農場',sub:'第 1 關 ★★☆☆☆｜撿蛋抓動物，別被叼走',z0:0,z1:60},{n:'肚子餓市集',sub:'第 2 關 ★★★☆☆｜猜謎語，評價保住 3 顆星',z0:70,z1:130},{n:'喬位子公園',sub:'第 3 關 ★★☆☆☆｜用食物帶 4 隻動物坐好',z0:140,z1:200},{n:'五音不全合唱團',sub:'第 4 關 ★★★☆☆｜照舞台的順序拍動物',z0:210,z1:270},{n:'誰是冒牌貨派對',sub:'第 5 關 ★★★★☆｜抓冒牌猴子，別弄壞氣氛',z0:280,z1:340},{n:'彩色果凍舞池',sub:'第 6 關 ★★★★☆｜照題目站，撐過 8 回合',z0:350,z1:410},{n:'動物照相館',sub:'第 7 關 ★★★☆☆｜照大照片把動物排好',z0:420,z1:480},{n:'鏡子迷宮',sub:'第 8 關 ★★★★☆｜一隻說真話，選對門',z0:490,z1:585},{n:'枕頭大戰',sub:'第 9 關 ★★★★☆｜守住棉被，撐過 3 波',z0:595,z1:655},{n:'巨大章魚燒',sub:'第 10 關 ★★★★★｜把章魚腳做成章魚燒',z0:665,z1:725},{n:'上下顛倒屋',sub:'第 11 關 ★★★★☆｜每間完成任務，拿 5 把鑰匙',z0:735,z1:795},{n:'夾娃娃機大逃亡',sub:'第 12 關 ★★★★☆｜推扭蛋進圈，夾走 12 顆',z0:805,z1:865},{n:'人體保齡球',sub:'第 13 關 ★★★★★｜滾下去撞企鵝，共 3 局',z0:875,z1:935},{n:'動物牆洞',sub:'第 14 關 ★★★★☆｜鑽進自己形狀的洞',z0:945,z1:1005},{n:'動物百貨電梯',sub:'第 15 關 ★★★★★｜照牌子做，完成 10 層',z0:1015,z1:1075},{n:'牧場分身術',sub:'第 16 關 ★★★★★｜錄分身幫你踩踏板',z0:1085,z1:1145},{n:'動物餐廳',sub:'第 17 關 ★★★★★｜三個階段，評價衝到 4 顆星',z0:1155,z1:1215},{n:'大熊睡午覺',sub:'第 18 關 ★★★★★｜偷拿 5 罐蜂蜜，別吵醒牠',z0:1225,z1:1285},{n:'全鎮大暴走',sub:'最後一關 ★★★★★｜拉開距離，跑到終點',z0:1295,z1:1805}].map(z=>({...z,start:[0,z.z0-(z.z0?5:-3)],h:60}));
 export const LZ=ZONES.length-1,BR=LZ-1;
 export const phys=new Phys(),root=new THREE.Group(),zg=[],nav=[];
