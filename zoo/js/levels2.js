@@ -1,6 +1,6 @@
 // 第 11～13 關：上下顛倒屋、夾娃娃機大逃亡、人體保齡球
 // H 的編號：72-74 掃地機器人、76 和 84 爪子、77-82 扭蛋、83 搖機台、85-94 企鵝球瓶
-import {solo} from './models.js?v=fc4a16c2';
+import {solo} from './models.js?v=ffb3fbd3';
 export default X=>{
 const{THREE,scene,me,H,A,ZONES,sfx,au,rnd,pick,E,S,B,C,lam,glow,label,tex,clamp,lerp,damp,angd,flag,setF,reg,setR,sub,big,knock,shielded,confetti,hand,bubble,net,pn,myN,avs,$,tone=au.tone}=X;
 const Z0=i=>ZONES[i].z0,hyp=Math.hypot,ceil=Math.ceil,RD=(x,z,a,b)=>hyp(x-a,z-b),peers=()=>[...net.peers.values()].filter(o=>o.d?.p),shake=v=>X.shake(v);
