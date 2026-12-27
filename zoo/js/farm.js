@@ -8,7 +8,7 @@ const T=[
  {k:'fox',n:'狐狸',c:'隻',s:.82,v:7.1,f:1.7,run:3.5,rs:1.75,ids:[126,127,140,141],p:'lion',pn:'獅子',ps:1.5,pv:5.1}];
 export const isA=i=>i<6||i>120&&i<132||i==140||i==141,ty=i=>T.find(t=>t.ids.includes(i));
 const OUT=[[27,5],[27,54],[-27,6],[-26,55],[4,57]],TL=14;
-import {RGRAY,raccoonFace,faceMat,tailMat,tailGeo} from './raccoon.js?v=ea43810e';
+import {RGRAY,raccoonFace,faceMat,tailMat,tailGeo} from './raccoon.js?v=0627fc31';
 export default X=>{const{THREE,scene,me,A,sfx,au,rnd,pick,E,S,lam,clamp,flag,setF,sub,confetti,bubble}=X,hyp=Math.hypot,RD=(x,z,a,b)=>hyp(x-a,z-b),G={};
  let evN=0;const ev=(...a)=>{me.nx=[...(me.nx||[]),[evN=(me.nx?.at(-1)?.[0]||evN)+1,...a]].slice(-5)};
  // 抓到、被叼走都只加記號，不會消失，這樣大家連線才會一致
@@ -30,9 +30,9 @@ export default X=>{const{THREE,scene,me,A,sfx,au,rnd,pick,E,S,lam,clamp,flag,set
   if(h.mode==3){h.wr-=dt;const o=OUT.slice().sort((a,b)=>RD(a[0],a[1],h.x,h.z)-RD(b[0],b[1],h.x,h.z))[0];X.go(h,n,o[0],o[1],7,dt);if(h.wr<=0){h.mode=0;h.rest=Math.max(h.rest,start())}}}
  function onEv(p,e){const h=H();if(h.mode!=2||RD(p.x,p.z,h.x,h.z)>9)return;if(e[1]==52){h.tug=.85;h.tp={x:p.x,z:p.z}}if(e[1]==51){const q=X.H[h.pr];q.x=A.pen[0];q.z=A.pen[1];h.mode=3;h.wr=3;h.rest=start()+9}}
  // 技能：還沒咬到就趕走，已經叼走就讓牠停一下
- function onSk(p,c){const h=H(),R={0:7,8:8,2:11,6:9,9:6}[c];if(!R||RD(h.x,h.z,p.x,p.z)>R)return;if(h.mode==9||h.mode==1){h.mode=3;h.wr=3;h.rest=start()+4}else if(h.mode==2){h.tug=1.6;h.tp=null}}
+ function onSk(p,c){const h=H(),R={0:4.7,8:5.3,2:11,6:7,9:4}[c];if(!R||!X.inR(p,h.x,h.z,R))return;if(h.mode==9||h.mode==1){h.mode=3;h.wr=3;h.rest=start()+4}else if(h.mode==2){h.tug=1.6;h.tp=null}}
  // 老虎衝刺、大象噴水：碰到就放棄這次，叼走的也會放下
- function give(p,R){const h=H();if(!h.on||RD(h.x,h.z,p.x,p.z)>R)return;if(h.mode==9||h.mode==1){h.mode=3;h.wr=3;h.rest=start()+4}else if(h.mode==2){const q=X.H[h.pr];q.x=A.pen[0];q.z=A.pen[1];h.mode=3;h.wr=3;h.rest=start()+9}}
+ function give(p,R){const h=H();if(!h.on||!X.inR(p,h.x,h.z,R))return;if(h.mode==9||h.mode==1){h.mode=3;h.wr=3;h.rest=start()+4}else if(h.mode==2){const q=X.H[h.pr];q.x=A.pen[0];q.z=A.pen[1];h.mode=3;h.wr=3;h.rest=start()+9}}
  const biting=i=>H().mode==2&&Math.round(H().mv)==i;
  // ======================== 玩家 ========================
  // 搶回來的難度：越後面的掠食者力氣越大（每下加多少、每秒掉多少）

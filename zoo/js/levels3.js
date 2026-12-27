@@ -1,6 +1,6 @@
 // 第 14～16 關：動物牆洞、動物百貨電梯、牧場分身術
 // H 的編號：95 大牆、96 電梯狀態、97-99 逃跑的小雞、103 踏板和柵欄、104 牛
-import {solo,pmat} from './models.js?v=ea43810e';
+import {solo,pmat} from './models.js?v=0627fc31';
 export default X=>{
 const{THREE,scene,me,H,A,ZONES,sfx,au,rnd,pick,E,S,B,C,lam,glow,label,tex,clamp,lerp,damp,angd,rng,hash,shuffle,CH,flag,setF,reg,setR,sub,big,knock,shielded,confetti,hand,bubble,net,avs,$,tone=au.tone}=X;
 const Z0=i=>ZONES[i].z0,hyp=Math.hypot,ceil=Math.ceil,RD=(x,z,a,b)=>hyp(x-a,z-b),peers=()=>[...net.peers.values()].filter(o=>o.d?.p),shake=v=>X.shake(v),my=()=>CH.findIndex(c=>c[0]==X.sp());
@@ -63,7 +63,7 @@ function ranchPlayer(dt){const z0=RZ();if(flag('d15')){rec=null;cln.length=0;me.
 // ======================== 共用 ========================
 function sim(i,h,n,ps,dt){if(i==95)wallSim(h,ps,dt);else if(i<100)liftSim(i,h,ps,dt);else if(i>102)ranchSim(i,h,ps,dt)}
 function onEv(p,e){if(e[1]==30&&e[2]===hw().v)H[95].ok=1;const s=H[96];if(e[1]==31&&e[2]===el().v&&(s.mode==2||s.mode==3))s.ok=1;if(e[1]==33&&e[2]===el().v&&s.mode==2&&!(s.bs>>e[3]&1)){s.bs|=1<<e[3];s.x=(s.x||0)+1;if(s.x>=(Q().nb||4))s.ok=1}}
-function onSk(p,c){const R={0:5,8:6,2:8,6:7,9:5}[c],h=H[104];if(R&&X.zoneAt(p.z)==15&&h.mode&&RD(h.x,h.z,p.x,p.z)<R+3){h.mode=0;h.mv=0;h.rest=17}}
+function onSk(p,c){const R={0:5.3,8:6,2:11,6:7,9:5.3}[c],h=H[104];if(R&&X.zoneAt(p.z)==15&&h.mode&&X.inR(p,h.x,h.z,R)){h.mode=0;h.mv=0;h.rest=17}}
 function player(dt,z,sp){if(z==13)wallPlayer(dt);else{me.stw=0;wpz=null}if(z==14)liftPlayer(dt);else em=-1;if(z==15)ranchPlayer(dt);else{rec=null;if(cln.length)cln.length=0;me.cl=null}}
 function tests(test,z){if(z==14&&!flag('d14')&&H[96].mode==2&&eD&&eD.v===Q().v&&!(eD.lk>X.clock)){const q=Q();if(q.t==4)for(let k=0;k<6;k++)test({p:[q.pos[k][0],.7,q.pos[k][1]],r:2.4,ok:()=>true,t:()=>'拍這隻',use(){if(k==5){say();sfx.ding();X.st('h',2)}else{eD.lk=X.clock+1.4;sfx.no();X.st('w',1);sub(`牠是${PAIR[q.p][1]}沒錯`,1.2)}}});
     if(q.t==6)COL.forEach((c,k)=>test({p:[PEDX[k],1,EA()+13],r:2.2,ok:()=>true,t:()=>`按${c[0]}`,use(){if(q.c2!==undefined){if(!eD.s6&&k==q.c){eD.s6=1;sfx.ding();sub(`對！再按${COL[q.c2][0]}`,1.4);return}if(eD.s6&&k==q.c2){say();sfx.ding();return}if(eD.s6&&k==q.c)return;eD.s6=0}else if((k==q.c)!=q.no){say();sfx.ding();return}{eD.lk=X.clock+2;sfx.no();shake(.3);me.squ=.2;X.st('w',1);sub(q.c2!==undefined?'按錯了，從第一個重來':'按錯了，被電到',1.5)}}}))}

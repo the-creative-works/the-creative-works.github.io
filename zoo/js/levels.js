@@ -1,8 +1,8 @@
 // 第 7～10 關：動物照相館、鏡子迷宮、枕頭大戰、巨大章魚燒
 // X 是主程式借過來的工具；H 的編號：35-39 要拍照的動物、40 搗蛋猴、41 拍照狀態、42 迷宮推牆、43-54 浣熊、55 枕頭戰況、56-63 章魚腳、64 章魚老闆、65-67 道具、68 大毛線球、69 餅乾罐、70 鬧鐘
-import {solo,pmat} from './models.js?v=ea43810e';
-import {takoG} from './tako.js?v=ea43810e';
-import {RGRAY,raccoonFace,faceMat,tailMat,tailGeo} from './raccoon.js?v=ea43810e';
+import {solo,pmat} from './models.js?v=0627fc31';
+import {takoG} from './tako.js?v=0627fc31';
+import {RGRAY,raccoonFace,faceMat,tailMat,tailGeo} from './raccoon.js?v=0627fc31';
 export default X=>{
 const{THREE,scene,me,H,A,ZONES,nav,sfx,au,rnd,pick,E,S,B,C,lam,glow,label,tex,clamp,lerp,damp,angd,rng,hash,shuffle,CH,flag,setF,reg,setR,sub,big,knock,shielded,confetti,hand,bubble,thumbs,net,pn,myN,avs,$,MOBILE,tone=au.tone}=X;
 const Z0=i=>ZONES[i].z0,hyp=Math.hypot,ceil=Math.ceil,css=c=>'#'+c.toString(16).padStart(6,'0'),RD=(x,z,a,b)=>hyp(x-a,z-b),peers=()=>[...net.peers.values()].filter(o=>o.d?.p);
@@ -95,9 +95,9 @@ function onEv(p,e){const[,t,a,b]=e;
 // 枕頭大砲打得到誰：正前方最近的一隻
 const ray=(x,z,y)=>{let b=-1,bd=19;for(let k=43;k<55;k++){const h=H[k];if(!(h.mode>0)||h.mode==3)continue;const dx=h.x-x,dz=h.z-z,f=dx*Math.sin(y)+dz*Math.cos(y),l=Math.abs(dx*Math.cos(y)-dz*Math.sin(y));if(f>0&&f<bd&&l<1.1+f*.06){bd=f;b=k}}return b};
 // 角色技能在枕頭大戰也打得到浣熊
-function give(p,R){if(X.zoneAt(p.z)!=8||H[55].mode!=1)return;for(let k=43;k<55;k++){const h=H[k],dx=h.x-p.x,dz=h.z-p.z;if(!h.on||!(h.mode>0)||h.mode==3||hyp(dx,dz)>R)continue;const l=hyp(dx,dz)||1,king=h.mode==4||h.mode==5||h.mode>10;if(h.mode==2||h.mode==5)H[55].x=Math.min(6,H[55].x+1);if(king){if(h.mode==5)h.mode=4;h.st=.6}else{h.vx=dx/l;h.vz=dz/l;h.mode=3;h.wr=.95}}}
-function onSk(p,c){const R={0:5,8:5.5,2:7,6:6.5,9:4}[c];if(R&&X.zoneAt(p.z)==8)for(let k=43;k<55;k++){const h=H[k],dx=h.x-p.x,dz=h.z-p.z;if(hyp(dx,dz)<R)hitR(h,dx,dz,p)}}
-function onStep(p){if((p.sa==1||p.sa==4||p.sa==7)&&X.zoneAt(p.z)==8)for(let k=43;k<55;k++){const h=H[k],dx=h.x-p.x,dz=h.z-p.z;if(hyp(dx,dz)<2.7)hitR(h,dx,dz,p)}}
+function give(p,R){if(X.zoneAt(p.z)!=8||H[55].mode!=1)return;for(let k=43;k<55;k++){const h=H[k],dx=h.x-p.x,dz=h.z-p.z;if(!h.on||!(h.mode>0)||h.mode==3||!X.inR(p,h.x,h.z,R))continue;const l=hyp(dx,dz)||1,king=h.mode==4||h.mode==5||h.mode>10;if(h.mode==2||h.mode==5)H[55].x=Math.min(6,H[55].x+1);if(king){if(h.mode==5)h.mode=4;h.st=.6}else{h.vx=dx/l;h.vz=dz/l;h.mode=3;h.wr=.95}}}
+function onSk(p,c){const R={0:3.3,8:3.7,2:7,6:7,9:2.7}[c];if(R&&X.zoneAt(p.z)==8)for(let k=43;k<55;k++){const h=H[k],dx=h.x-p.x,dz=h.z-p.z;if(X.inR(p,h.x,h.z,R))hitR(h,dx,dz,p)}}
+function onStep(p){if((p.sa==1||p.sa==4||p.sa==7)&&X.zoneAt(p.z)==8)for(let k=43;k<55;k++){const h=H[k],dx=h.x-p.x,dz=h.z-p.z;if(hyp(dx,dz)<1.8)hitR(h,dx,dz,p)}}
 // ======================== 玩家 ========================
 let swT=0,flSh=0,wrongT=0,sniff=null,liar=null,cubed=false;
 const push=(x0,x1,z0,z1)=>{const r=.42;if(me.x+r>x0&&me.x-r<x1&&me.z+r>z0&&me.z-r<z1){const o=[me.x+r-x0,x1-me.x+r,me.z+r-z0,z1-me.z+r],m=Math.min(...o),k=o.indexOf(m);if(k==0)me.x-=m;else if(k==1)me.x+=m;else if(k==2)me.z-=m;else me.z+=m;return true}return false};
