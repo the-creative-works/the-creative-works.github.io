@@ -1,12 +1,12 @@
 // 全部關卡共用的第三人稱視角：從背後看到自己的動物（跟動物餐廳同一種看法）
 // 用第三人稱的關卡（從 0 算）：要看腳下、看四周、閃東西的。其他要看字、認動物、在室內的維持第一人稱
-export const TPZ=new Set([0,2,5,8,9,11,12,13,15,16,17,18]);
+export const TPZ=new Set([0,2,5,8,9,11,12,13,15,16,17,18,19]);
 export default X=>{const{THREE,scene,me,phys,clamp,lerp,damp,angd}=X,hyp=Math.hypot;
  const HU=1.25,R=4.7;let orb=0,k=TPZ.has(0)?1:0,rr=R,uu=3.1,body=null,bsp='',bpc=-1,my=0,lx=0,lz=0,sp=0,rx=0,sl=0,fl=0,near=false,hs=null;
  const anchor=new THREE.Group();scene.add(anchor);
  const rideH=()=>me.ride?1.1*me.ride.a.s:0;
  // 這些情況由關卡自己畫（保齡球、牆洞、餐廳），或房子正在翻轉
- const own=()=>!!me.bw||X.L3.tpOn()||X.L4.tpOn(),rolling=()=>!!X.L2.roll?.in;
+ const own=()=>!!me.bw||X.L3.tpOn()||X.L4.tpOn()||X.L5.on(),rolling=()=>!!X.L2.roll?.in;
  function cam(c,dt){const z=X.zoneAt(me.z),want=rolling()||!TPZ.has(z)?0:1;k=damp(k,want,want?6:16,dt);if(k<.004)return;
   const sz=clamp(X.size(),.55,1.9),big=.55+.45*sz,up0=clamp(3.1-me.pitch*1.7,1.1,4.7)*big+rideH(),Y=me.yaw+(orb=damp(orb,X.pull()?1.12:0,X.pull()?4:7,dt)),s=Math.sin(Y),co=Math.cos(Y),hy=me.y+HU*Math.min(sz,1.2)+rideH();
   const fx=X.far?X.far(dt):0;let D=(R-Math.min(1,orb)*.3+fx*4.6)*big,U=up0-Math.min(1,orb)*.75+fx*3.7;const top=X.roof(z,me);if(top!==null)U=Math.min(U,top-.35-me.y);
