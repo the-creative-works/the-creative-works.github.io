@@ -1,25 +1,26 @@
 // 遊戲主程式：操作、解謎、會搗蛋的動物、連線、介面
-import {LABELS,THREE,MOBILE,clamp,lerp,damp,angd,rng,hash,shuffle,pick,lam,glow,tex,label,sprite,FONT,E,S,B,C,kitMesh} from './core.js?v=6d2484e6';
-import {SP as SPX,Crowd,solo,texReady,partMat,partIndex} from './models.js?v=6d2484e6';
-import {ZONES,LZ,BR,phys,root,A,zg,nav,build,zoneAt} from './town.js?v=6d2484e6';
-import {hero,heroPaw,tris} from './heroes.js?v=6d2484e6';
-import * as au from './audio.js?v=6d2484e6';
-import * as net from './net.js?v=6d2484e6';
-import * as vc from './voice.js?v=6d2484e6';
-import mkLv from './levels.js?v=6d2484e6';
-import mkLv2 from './levels2.js?v=6d2484e6';
-import mkLv3 from './levels3.js?v=6d2484e6';
-import mkLv4 from './levels4.js?v=6d2484e6';
-import mkLv5 from './levels5.js?v=6d2484e6';
-import mkLv6 from './levels6.js?v=6d2484e6';
-import mkTilt from './tilt.js?v=6d2484e6';
-import mkTp from './tp.js?v=6d2484e6';
-import mkMarket from './market.js?v=6d2484e6';
-import mkPark from './park.js?v=6d2484e6';
-import mkRun from './run.js?v=6d2484e6';
-import mkStars from './stars.js?v=6d2484e6';
-import {RGRAY,raccoonFace,faceMat} from './raccoon.js?v=6d2484e6';
-import mkFarm,{ANI,isA,ty,PRED} from './farm.js?v=6d2484e6';
+import {LABELS,THREE,MOBILE,clamp,lerp,damp,angd,rng,hash,shuffle,pick,lam,glow,tex,label,sprite,FONT,E,S,B,C,kitMesh} from './core.js?v=938c4944';
+import {SP as SPX,Crowd,solo,texReady,partMat,partIndex} from './models.js?v=938c4944';
+import {ZONES,LZ,BR,phys,root,A,zg,nav,build,zoneAt} from './town.js?v=938c4944';
+import {hero,heroPaw,tris} from './heroes.js?v=938c4944';
+import * as au from './audio.js?v=938c4944';
+import * as net from './net.js?v=938c4944';
+import * as vc from './voice.js?v=938c4944';
+import mkLv from './levels.js?v=938c4944';
+import mkLv2 from './levels2.js?v=938c4944';
+import mkLv3 from './levels3.js?v=938c4944';
+import mkLv4 from './levels4.js?v=938c4944';
+import mkLv5 from './levels5.js?v=938c4944';
+import {fullRow} from './full.js?v=938c4944';
+import mkLv6 from './levels6.js?v=938c4944';
+import mkTilt from './tilt.js?v=938c4944';
+import mkTp from './tp.js?v=938c4944';
+import mkMarket from './market.js?v=938c4944';
+import mkPark from './park.js?v=938c4944';
+import mkRun from './run.js?v=938c4944';
+import mkStars from './stars.js?v=938c4944';
+import {RGRAY,raccoonFace,faceMat} from './raccoon.js?v=938c4944';
+import mkFarm,{ANI,isA,ty,PRED} from './farm.js?v=938c4944';
 const $=i=>document.getElementById(i),sfx=au.sfx,rnd=Math.random;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('zoo_'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('zoo_'+k,JSON.stringify(v))}catch(e){}}};
 const opt=Object.assign({sens:1,vol:.8,mus:.55,eye:1.5,nar:0,tts:true,hi:!MOBILE},store.get('opt',{}));
@@ -160,7 +161,7 @@ function bark(){if(clock<me.bcd)return;me.bcd=clock+1.2;ST.v++;me.bark++;au.cry(
 // 自己的錄音：狂按會越叫越尖，太吵的話附近居民會受不了
 let nzN=0,nzT=0,nzB=0;
 // 表情貼圖：8 隻動物 × 4 種心情，畫面上飄一張、頭上也飄一張
-const STK=new URL('../stickers.webp?v=6d2484e6',import.meta.url).href,stT=new THREE.TextureLoader().load(STK),stM={},st3=[];stT.colorSpace=THREE.SRGBColorSpace;$('hud').style.setProperty('--stk',`url(${STK})`);$('vcd').style.setProperty('--stk',`url(${STK})`);
+const STK=new URL('../stickers.webp?v=938c4944',import.meta.url).href,stT=new THREE.TextureLoader().load(STK),stM={},st3=[];stT.colorSpace=THREE.SRGBColorSpace;$('hud').style.setProperty('--stk',`url(${STK})`);$('vcd').style.setProperty('--stk',`url(${STK})`);
 const stMat=(c,e)=>stM[c*4+e]??=(()=>{const t=stT.clone();t.repeat.set(1/8,1/4);t.offset.set(c/8,(3-e)/4);t.needsUpdate=!!stT.image;const m=new THREE.SpriteMaterial({map:t,transparent:true,fog:false,toneMapped:false});if(!stT.image){m.visible=false;const w=()=>{if(stT.image){t.image=stT.image;t.needsUpdate=true;m.visible=true}else setTimeout(w,200)};w()}return m})();
 const stkEl=(c,e,cls)=>{const i=document.createElement('i');i.className='stk '+(cls||'');i.style.backgroundPosition=`${c/7*100}% ${e/3*100}%`;return i};
 let stS=0;function sticker(c,e,k,who,col){const box=$('stx'),max=who?4:6;const mine=[...box.children].filter(x=>!!x.dataset.w==!!who);if(mine.length>=max)mine[0].remove();const d=document.createElement('div');stS=(stS+1)%6;const land=innerWidth>innerHeight,sz=Math.round((who?54:62)*(innerWidth>900?1.5:1)*(1+Math.min(k-1,14)*.035));
@@ -616,7 +617,7 @@ async function online(c,create){pref();$('mk').disabled=$('jn').disabled=true;$(
 const newCode=()=>String(1000+Math.floor(rnd()*9000));$('mk').onclick=()=>online(newCode(),true);
 $('cp').onclick=async()=>{const u=location.href.split('#')[0]+'#room-'+code;try{await navigator.clipboard.writeText(u);$('cp').textContent='複製好了，貼給朋友吧'}catch(e){$('rc').textContent='把這個網址傳給朋友：'+u}setTimeout(()=>$('cp').textContent='複製邀請連結',2500)};$('jn').onclick=()=>{const c=$('cd').value.trim();if(!/^\d{4}$/.test(c)){$('net').textContent='房號是 4 個數字。';$('cd').focus();return}online(c)};
 $('so').onclick=()=>{pref();solo_=true;code=String(rnd()).slice(2,8);G={ep:0,f:{},r:{}};store.set('scode',code);start(0)};$('ct').onclick=()=>{const s=store.get('solo',null);pref();solo_=true;code=store.get('scode','1');G={ep:s.G.ep|0,f:s.G.f||{},r:s.G.r||{},tm:s.G.tm||{}};start(clamp(s.z|0,0,LZ))};
-function settings(el){el.className='set';const row=(t,i)=>{const l=document.createElement('label');l.append(t,i);el.append(l)},rg=(k,a,b,t,f)=>{const i=document.createElement('input');i.type='range';i.min=a;i.max=b;i.step=.05;i.value=opt[k];i.oninput=()=>{opt[k]=+i.value;f?.();store.set('opt',opt)};row(t,i)},ck=(k,t,f)=>{const i=document.createElement('input');i.type='checkbox';i.checked=opt[k];i.onchange=()=>{opt[k]=i.checked;f?.();store.set('opt',opt)};row(t,i)};rg('sens',.3,2.5,'視角靈敏度');rg('eye',1,2.1,'視角高度');rg('vol',0,1,'音量',()=>au.setVol(opt.vol));rg('mus',0,1,'配樂',()=>au.st.music=opt.mus);ck('tts','旁白和喊話',()=>au.opt.tts=opt.tts);opt.fv??=true;ck('fv','隊友的錄音和貼圖');{const s=document.createElement('select');['活潑女生','溫柔女生','陽光男生'].forEach((t,i)=>s.add(new Option(t,i)));s.value=opt.nar;s.onchange=()=>{opt.nar=+s.value;store.set('opt',opt);document.querySelectorAll('.set select').forEach(e=>e.value=opt.nar);au.init();au.narrator(opt.nar,true)};row('旁白聲音（換了會試聽）',s)}ck('hi','高畫質（影子）',size);TI.settings(el)}settings($('set1'));settings($('set2'));
+function settings(el){el.className='set';const row=(t,i)=>{const l=document.createElement('label');l.append(t,i);el.append(l)},rg=(k,a,b,t,f)=>{const i=document.createElement('input');i.type='range';i.min=a;i.max=b;i.step=.05;i.value=opt[k];i.oninput=()=>{opt[k]=+i.value;f?.();store.set('opt',opt)};row(t,i)},ck=(k,t,f)=>{const i=document.createElement('input');i.type='checkbox';i.checked=opt[k];i.onchange=()=>{opt[k]=i.checked;f?.();store.set('opt',opt)};row(t,i)};fullRow(el,size);rg('sens',.3,2.5,'視角靈敏度');rg('eye',1,2.1,'視角高度');rg('vol',0,1,'音量',()=>au.setVol(opt.vol));rg('mus',0,1,'配樂',()=>au.st.music=opt.mus);ck('tts','旁白和喊話',()=>au.opt.tts=opt.tts);opt.fv??=true;ck('fv','隊友的錄音和貼圖');{const s=document.createElement('select');['活潑女生','溫柔女生','陽光男生'].forEach((t,i)=>s.add(new Option(t,i)));s.value=opt.nar;s.onchange=()=>{opt.nar=+s.value;store.set('opt',opt);document.querySelectorAll('.set select').forEach(e=>e.value=opt.nar);au.init();au.narrator(opt.nar,true)};row('旁白聲音（換了會試聽）',s)}ck('hi','高畫質（影子）',size);TI.settings(el)}settings($('set1'));settings($('set2'));
 function choose(i){ci=i;voiceBar();[...$('chs').children].forEach((x,j)=>x.setAttribute('aria-pressed',j===i));$('chd').textContent=CH[i][3];scene.remove(show);show=hero(CH[i][0],PC[0]);scene.add(show)}
 // 新關卡插在大熊前面：舊存檔和紀錄往後移一格
 function shift18(){if(store.get('v20',0))return;store.set('v20',1);const mv=o=>{if(!o)return o;const n={...o};for(const i of[18,17])if(n[i]!==undefined){n[i+1]=n[i];delete n[i]}return n},r=store.get('rec',null),s=store.get('solo',null);if(r)store.set('rec',mv(r));if(s?.G){if(s.z>16)s.z++;if(s.G.f?.d17)s.G.f.d18=1;const t=mv(s.G.tm);if(t&&t[18]!==undefined&&t[17]===undefined)t[17]=t[16]??t[18];s.G.tm=t||{};store.set('solo',s)}}shift18();
