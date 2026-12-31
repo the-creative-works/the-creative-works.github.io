@@ -8,7 +8,7 @@ const T=[
  {k:'fox',n:'狐狸',c:'隻',s:.82,v:7.1,f:1.7,run:3.5,rs:1.75,ids:[126,127,140,141],p:'lion',pn:'獅子',ps:1.5,pv:5.1}];
 export const isA=i=>i<6||i>120&&i<132||i==140||i==141,ty=i=>T.find(t=>t.ids.includes(i));
 const OUT=[[27,5],[27,54],[-27,6],[-26,55],[4,57]],TL=14;
-import {RGRAY,raccoonFace,faceMat,tailMat,tailGeo} from './raccoon.js?v=938c4944';
+import {RGRAY,raccoonFace,faceMat,tailMat,tailGeo} from './raccoon.js?v=f33d9228';
 export default X=>{const{THREE,scene,me,A,sfx,au,rnd,pick,E,S,lam,clamp,flag,setF,sub,confetti,bubble}=X,hyp=Math.hypot,RD=(x,z,a,b)=>hyp(x-a,z-b),G={};
  let evN=0;const ev=(...a)=>{me.nx=[...(me.nx||[]),[evN=(me.nx?.at(-1)?.[0]||evN)+1,...a]].slice(-5)};
  // 抓到、被叼走都只加記號，不會消失，這樣大家連線才會一致

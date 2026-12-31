@@ -1,5 +1,5 @@
 // 大熊的枕頭迷宮：格子地圖（場景、大熊 AI、小地圖共用）。z 從這一區的入口算起
-import {rng,shuffle} from './core.js?v=938c4944';
+import {rng,shuffle} from './core.js?v=f33d9228';
 export const CS=5,NC=10,NR=16,NX=18,X0=-25,ZM=13,ZX=ZM+NR*CS,ZL=105,WT=.62,WH=2.25;// NX 包含迷宮後面的逃生區兩排
 export const N=NC*NX,id=(c,r)=>r*NC+c,cOf=i=>i%NC,rOf=i=>i/NC|0,cx=i=>X0+(cOf(i)+.5)*CS,cz=i=>ZM+(rOf(i)+.5)*CS;
 export const cell=(x,z)=>{const c=Math.floor((x-X0)/CS),r=Math.floor((z-ZM)/CS);return c<0||r<0||c>=NC||r>=NX?-1:id(c,r)};
@@ -33,4 +33,8 @@ export const JSP=[],PILE=[],ITEM=[],DUCK=[];
 {const r=rng(77),use=new Set(),far=(l,i,m)=>l.every(j=>Math.abs(cOf(j)-cOf(i))+Math.abs(rOf(j)-rOf(i))>=m),take=(l,n,m,ok=()=>true)=>{let k=m,g=0;while(l.length<n&&g++<9000){const i=Math.floor(r()*NC*NR);if(g%1200==0)k--;if(use.has(i)||!ok(i)||!far(l,i,k))continue;use.add(i);l.push(i)}};
   const a=[],b=[],c=[],d=[],hw=i=>NB[i].length<4;take(a,16,3,i=>rOf(i)>1&&hw(i));take(b,16,3,i=>rOf(i)>0&&hw(i));take(c,12,3,hw);take(d,11,3,i=>rOf(i)>1);a.sort((p,q)=>p-q);
   JSP.push(...a.map(i=>side(i)));PILE.push(...b.map(i=>[...side(i,1.1),i]));ITEM.push(...c.map((i,k)=>[...side(i),k%3+1]));DUCK.push(...d.map(i=>[cx(i),cz(i)]))}
+// 地勢：每一格有高度（0、1.5、3 公尺），格子中間平、走道是斜坡。前後和逃生區是平地
+export const UP=1.5,HL=new Int8Array(N);{const r=rng(9),a=r()*6,b=r()*6;for(let i=0;i<N;i++){const c=cOf(i),q=rOf(i),v=Math.sin(c*.95+a+q*.35)+Math.sin(q*.8+b-c*.4)+Math.sin(c*.5-q*.55);HL[i]=q<1||q>NR-2?0:v>.75?2:v>-.35?1:0}for(let k=0;k<3;k++)for(let i=0;i<N;i++){const c=cOf(i),q=rOf(i);for(const j of[c>0?i-1:i,c<NC-1?i+1:i,q>0?i-NC:i,q<NX-1?i+NC:i])HL[i]=Math.min(HL[i],HL[j]+1)}}
+const hl=(c,r)=>r<0||r>=NX?0:HL[id(c<0?0:c>=NC?NC-1:c,r)],ss=t=>t*t*(3-2*t);
+export const hy=(x,z)=>{const u=(x-X0)/CS-.5,v=(z-ZM)/CS-.5,c=Math.floor(u),r=Math.floor(v),a=ss(u-c),b=ss(v-r);return UP*((hl(c,r)*(1-a)+hl(c+1,r)*a)*(1-b)+(hl(c,r+1)*(1-a)+hl(c+1,r+1)*a)*b)};
 export const LEV=[4.6,ZL-4.4];

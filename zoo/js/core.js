@@ -1,6 +1,6 @@
 // 基礎工具：亂數、貼圖、食物與車子模型、碰撞、尋路
 import * as THREE from 'three';
-import {TEX,MODELS,BIN} from './kit-data.js?v=938c4944';
+import {TEX,MODELS,BIN} from './kit-data.js?v=f33d9228';
 export {THREE};
 export const MOBILE=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad/i.test(navigator.userAgent);
 export const clamp=(x,a,b)=>x<a?a:x>b?b:x, lerp=(a,b,t)=>a+(b-a)*t;
@@ -65,13 +65,13 @@ export class Phys{constructor(){this.g=new Map();this.all=[]}
         const T=(o,d,l,h)=>{if(Math.abs(d)<1e-7)return o>=l&&o<=h;let a=(l-o)/d,b=(h-o)/d;if(a>b){const q=a;a=b;b=q}if(a>t0)t0=a;if(b<t1)t1=b;return t0<=t1};
         if(T(ax,dx,c.x0,c.x1)&&T(ay,dy,c.y0,c.y1)&&T(az,dz,c.z0,c.z1)&&t0<best)best=t0}}return best}
   // 角色移動：回傳是否著地
-  move(b,dx,dy,dz){const near=this.near(b.x,b.z,1.6,this._n||(this._n=[]));const R=b.r,H=b.h;
+  move(b,dx,dy,dz){const wasG=b.ground,near=this.near(b.x,b.z,1.6,this._n||(this._n=[]));const R=b.r,H=b.h;
     const hit=(x,y,z)=>{for(const c of near)if(!c.ghost&&x+R>c.x0&&x-R<c.x1&&z+R>c.z0&&z-R<c.z1&&y+H>c.y0+.001&&y<c.y1-.001)return c;return null};
     const st=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dz))/.2));let bump=false;
     for(let i=0;i<st;i++)for(const ax of['x','z']){const d=(ax=='x'?dx:dz)/st;if(!d)continue;const nx=ax=='x'?b.x+d:b.x,nz=ax=='z'?b.z+d:b.z;const c=hit(nx,b.y,nz);
       if(!c){b.x=nx;b.z=nz}else if(c.y1-b.y<.46&&b.ground&&!hit(nx,c.y1+.002,nz)){b.x=nx;b.z=nz;b.y=c.y1+.002}else bump=true}
     b.ground=false;let ny=b.y+dy;const c=hit(b.x,ny,b.z);if(c){if(dy<=0){ny=c.y1;b.ground=true}else ny=c.y0-H-.002;b.vy=0}
-    if(ny<=0){ny=0;b.vy=0;b.ground=true}b.y=ny;return bump}
+    {const f=this.floor?this.floor(b.x,b.z):undefined;if(f===undefined){if(ny<=0){ny=0;b.vy=0;b.ground=true}}else if(ny<=f||wasG&&dy<=0&&ny-f<.32){ny=f;b.vy=0;b.ground=true}}b.y=ny;return bump}
 }
 
 // ---- 尋路網格 ----

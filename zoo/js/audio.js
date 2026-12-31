@@ -37,12 +37,31 @@ export const sfx={
   honk(pos){for(const f of[440,554])tone(f,.18,{w:'square',v:.1,pos});for(const f of[440,554])tone(f,.3,{w:'square',v:.1,pos,at:.24})},rumble(pos){nz(.22,{f:160,v:.6,pos})},
   note(sp,i,pos){const f=[262,392,523,784][i];tone(f,.5,{w:'triangle',v:.28,pos});tone(f*2,.3,{v:.08,pos});cry(sp,pos)}
 };
-export const st={chase:0,party:0,on:false,music:.55};
+export const st={scare:0,near:0,chase:0,party:0,on:false,music:.55};
+// 大熊：聲帶脈衝＋喉嚨共鳴＋氣音＋破音，直接算波形。0 大吼 1 低吼 2 追逐短吼 3 喘氣
+const bearB=[];function bearBuf(k){if(bearB[k])return bearB[k];const R=ac.sampleRate,L=[1.9,1.2,.62,.5][k],b=ac.createBuffer(1,R*L|0,R),d=b.getChannelData(0),F=[[[430,4,1],[880,4,1.7],[1650,4,2.1],[2700,4,1.7]],[[300,4,1],[640,4,1.6],[1200,4,1.6]],[[480,4,1],[980,4,1.9],[1900,4,2.2]],[[700,2,.7],[1500,2,.5]]][k],z=new Float64Array(8);let ph=0,n1=0,jt=0;
+  for(let i=0;i<d.length;i++){const t=i/R,u=t/L;if(i%180==0)jt=(Math.random()-.5)*2;const f0=[92+70*Math.sin(Math.PI*Math.min(1,u*1.3))**.7-38*u,58+10*Math.sin(u*9),120-46*u,60][k]*(1+jt*.09);ph+=f0/R;const p=ph%1,w=Math.random()*2-1;n1+=(w-n1)*.35;const gl=(p<.4?Math.sin(p/.4*Math.PI):-.32)+(((ph*.5)%1)<.5?.28:-.28),am=.62+.38*Math.sin(t*6.283*[31,22,36,9][k]+jt),br=[.75,.5,.8,1.5][k];let x=(k==3?0:gl*am)+n1*br*(k==3?1:am),y=k==3?0:x*.35;
+    F.forEach(([f,q,g],m)=>{const s=k==0?1+.22*Math.sin(Math.PI*u):1,o=6.283*f*s/R,r=1-o/(2*q),v=x*(1-r)*2+2*r*Math.cos(o)*z[m*2]-r*r*z[m*2+1];z[m*2+1]=z[m*2];z[m*2]=v;y+=v*g*2.4});const e=Math.min(1,u*[9,5,16,4][k])*Math.min(1,(1-u)*[2.6,3,4,2.4][k]);d[i]=y*e}
+  // 手機喇叭放不出很低的聲音：把低頻減弱，兇的感覺留在中頻
+  {const c=1-6.283*(k==1?170:260)/R;for(let q=0;q<2;q++){let px=0,py=0;for(let i=0;i<d.length;i++){const x=d[i],y=c*(py+x-px);px=x;py=y;d[i]=y+x*(k==1?.16:.1)}}}
+  let m=0;for(const v of d)m=Math.max(m,Math.abs(v));const D=[3.4,2.2,3.6,1.2][k];for(let i=0;i<d.length;i++)d[i]=Math.tanh(d[i]/m*D)*.95;return bearB[k]=b}
+export function bear(k,pos,v=1,rate=1){if(!ready)return;const a=ac.createBufferSource();a.buffer=bearBuf(k);a.playbackRate.value=rate*(.94+Math.random()*.12);a.connect(dst(pos,v,.7));a.start()}
+// 大熊奔跑：四隻腳兩下一組，低頻加上手機喇叭聽得到的拍擊聲
+export function gallop(pos,v=1){for(const[a,g]of[[0,1],[.085,.72]]){tone(190,.15,{to:52,v:.8*v*g,pos,at:a});tone(330,.06,{to:120,w:'triangle',v:.4*v*g,pos,at:a});nz(.1,{f:1100,to:300,v:1.3*v*g,pos,at:a});nz(.04,{f:1900,ft:'bandpass',v:.8*v*g,pos,at:a})}}
+export const warm=()=>{if(ready)for(let k=0;k<4;k++)setTimeout(()=>bearBuf(k),k*120)};
+// 枕頭迷宮配樂：1 躲藏（音樂盒走音搖籃曲＋低音） 2 最後階段（滴答逼近） 3 被追（重鼓＋半音弦樂）
+let sS=0,sL=0;const LUL=[7,-1,3,-1,0,-1,-1,-1,8,-1,3,-1,1,-1,-1,-1,7,-1,6,-1,3,-1,0,-1,-1,-1,1,-1,-4,-1,-1,-1],OST=[0,0,12,0,1,0,12,1,3,3,15,3,1,1,13,6];
+function scareTick(t){const m=st.scare,sp=m==3?.098:m==2?.15:.26,N=st.near;if(m!==sL){sL=m;sS=0;bt=Math.max(t,Math.min(bt,t+.05));if(m==3){nz(1.1,{f:300,to:4200,ft:'bandpass',v:.4*st.music});for(const f of[311,330,466,494])tone(f,1,{w:'sawtooth',v:.1*st.music,to:f*1.05})}}if(bt<t-.5)bt=t;
+  while(bt<t+.14){const at=Math.max(0,bt-t),s=sS%16,bar=sS>>4,v=st.music*(t<duckT?.55:1),n=(k,f=110)=>f*2**(k/12);
+    if(m==3){const up=[0,0,1,-1][bar%4];if(s%4==0||s==6||s==14){tone(150,.16,{to:42,v:.62*v,at});nz(.06,{f:1500,v:.6*v,at})}if(s==4||s==12)nz(.14,{f:1900,ft:'bandpass',v:.95*v,at});tone(n(OST[s]+up),.1,{w:'sawtooth',v:.15*v,at});tone(n(OST[s]+up,220),.09,{w:'sawtooth',v:.15*v,at});if(s%2)nz(.025,{f:7500,ft:'highpass',v:.12*v,at});if(s==0||s==3||s==6||s==10||s==12)for(const k of[12,13,18])tone(n(k+up,220),.12,{w:'sawtooth',v:.11*v,at});if(bar%2&&s>7)tone(n(24+s-8+up,220),.09,{w:'square',v:.08*v,at})}
+    else if(m==2){if(s%8==0){for(const q of[0,1,12,13])tone(n(q,82),.9,{w:'sawtooth',v:.1*v,a:.05,at})}nz(.02,{f:s%2?5200:3800,ft:'bandpass',q:5,v:(s%4==0?.9:.45)*v,at});if([0,1,8,9].includes(s))tone(100,.14,{to:46,v:.5*v,at});if(s%4==2)tone(n([0,1,6,1][bar%4],220),.16,{w:'triangle',v:.24*v,at});if(s==15&&bar%2)tone(n(13,440),.5,{w:'triangle',v:.09*v,at})}
+    else{if(s==0){for(const k of[0,.4])tone(n(k,110),4,{w:'triangle',v:.13*v,a:1.2,at});}if(N>.35&&s%4==0){tone(92,.18,{to:44,v:.45*N*v,at});tone(84,.16,{to:40,v:.32*N*v,at:at+.16})}const k=LUL[sS%32];if(k>-1||k==-4){tone(n(k,523)*(1+Math.sin(sS*2.3)*.006),1.1,{v:.13*v,at});tone(n(k,1046),.5,{v:.035*v,at})}if(N>.6&&s%8==6)tone(n(1,220),.7,{w:'sawtooth',v:.05*v,a:.3,at})}
+    sS++;bt+=sp*(m==1?1-.25*N:1)}}
 let bt=0,step=0,duckT=0;const MEL=[[7,-1,4,7,9,-1,7,-1],[5,-1,4,2,0,-1,-1,-1],[4,4,5,7,9,7,5,4],[2,-1,7,-1,4,-1,-1,-1],[7,-1,4,7,12,-1,9,-1],[11,-1,9,7,5,-1,-1,-1],[4,5,7,4,2,4,5,2],[0,-1,0,-1,0,-1,-1,-1]],CH=[0,5,0,7,0,5,7,0];
-function tick(){if(!ready)return;const t=now();if(!st.on||st.hold){bt=t;return}const fast=st.chase>.3||st.party,sp=fast?.115:.16;if(bt<t-.5)bt=t;while(bt<t+.14){const at=Math.max(0,bt-t),s=step%8,bar=(step>>3)%8,v=st.music*(t<duckT?.35:1),r=CH[bar],up=fast?2:0;
+function tick(){if(!ready)return;const t=now();if(!st.on||st.hold){bt=t;return}if(st.scare){scareTick(t);return}const fast=st.chase>.3||st.party,sp=fast?.115:.16;if(bt<t-.5)bt=t;while(bt<t+.14){const at=Math.max(0,bt-t),s=step%8,bar=(step>>3)%8,v=st.music*(t<duckT?.35:1),r=CH[bar],up=fast?2:0;
     if(s%4==0)tone(131*2**((r+up)/12)*(s?.75:1),.2,{w:'triangle',v:.3*v,at});if(s%4==2)for(const c of[4,7])tone(262*2**((r+c+up)/12),.08,{w:'square',v:.035*v,at});const m=MEL[bar][s];if(m>=0)tone(523*2**((m+up)/12),.15,{w:'triangle',v:.17*v,at});if(s%2==1)nz(.03,{f:7000,ft:'highpass',v:.07*v,at});if(fast&&s%2==0)tone(120,.1,{to:45,v:.32*v,at});if(fast&&s%4==2)nz(.08,{f:2200,ft:'bandpass',v:.2*v,at});step++;bt+=sp}}
 // ---------- 旁白與喊話：預先錄好的自然人聲 ----------
-import {NARR,SHOUT,AWARD,MORE,EXTRA,LAST,FIN,COOK} from './voice-data.js?v=938c4944';
+import {NARR,SHOUT,AWARD,MORE,EXTRA,LAST,FIN,COOK} from './voice-data.js?v=f33d9228';
 const RATE=[1.1,.97,1.04,1.24,.93,1.06,.84,1.1],buf={};let nar=0,cur=null,sh=null;
 const load=f=>buf[f]||(buf[f]=fetch('voice/'+f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).catch(()=>{delete buf[f];return null}));
 function play(b,t,o){const a=ac.createBufferSource();a.buffer=b;a.playbackRate.value=o.rate||1;a.connect(dst(o.pos,o.v,0));a.start(0,t[0],t[1]+.05);return a}
