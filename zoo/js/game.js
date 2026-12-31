@@ -1,28 +1,28 @@
 // 遊戲主程式：操作、解謎、會搗蛋的動物、連線、介面
-import {LABELS,THREE,MOBILE,clamp,lerp,damp,angd,rng,hash,shuffle,pick,lam,glow,tex,label,sprite,FONT,E,S,B,C,kitMesh} from './core.js?v=0501c624';
-import {SP as SPX,Crowd,solo,texReady,partMat,partIndex} from './models.js?v=0501c624';
-import {ZONES,LZ,BR,phys,root,A,zg,nav,build,zoneAt} from './town.js?v=0501c624';
-import {hero,heroPaw,tris} from './heroes.js?v=0501c624';
-import * as au from './audio.js?v=0501c624';
-import * as net from './net.js?v=0501c624';
-import * as vc from './voice.js?v=0501c624';
-import mkLv from './levels.js?v=0501c624';
-import mkLv2 from './levels2.js?v=0501c624';
-import mkLv3 from './levels3.js?v=0501c624';
-import mkLv4 from './levels4.js?v=0501c624';
-import mkLv5 from './levels5.js?v=0501c624';
-import {fullRow,fullBtn} from './full.js?v=0501c624';
-import mkPatch from './patch.js?v=0501c624';
-import mkDark from './dark.js?v=0501c624';
-import mkLv6 from './levels6.js?v=0501c624';
-import mkTilt from './tilt.js?v=0501c624';
-import mkTp from './tp.js?v=0501c624';
-import mkMarket from './market.js?v=0501c624';
-import mkPark from './park.js?v=0501c624';
-import mkRun from './run.js?v=0501c624';
-import mkStars from './stars.js?v=0501c624';
-import {RGRAY,raccoonFace,faceMat} from './raccoon.js?v=0501c624';
-import mkFarm,{ANI,isA,ty,PRED} from './farm.js?v=0501c624';
+import {LABELS,THREE,MOBILE,clamp,lerp,damp,angd,rng,hash,shuffle,pick,lam,glow,tex,label,sprite,FONT,E,S,B,C,kitMesh} from './core.js?v=d7ea8f0e';
+import {SP as SPX,Crowd,solo,texReady,partMat,partIndex} from './models.js?v=d7ea8f0e';
+import {ZONES,LZ,BR,phys,root,A,zg,nav,build,zoneAt} from './town.js?v=d7ea8f0e';
+import {hero,heroPaw,tris} from './heroes.js?v=d7ea8f0e';
+import * as au from './audio.js?v=d7ea8f0e';
+import * as net from './net.js?v=d7ea8f0e';
+import * as vc from './voice.js?v=d7ea8f0e';
+import mkLv from './levels.js?v=d7ea8f0e';
+import mkLv2 from './levels2.js?v=d7ea8f0e';
+import mkLv3 from './levels3.js?v=d7ea8f0e';
+import mkLv4 from './levels4.js?v=d7ea8f0e';
+import mkLv5 from './levels5.js?v=d7ea8f0e';
+import {fullRow,fullBtn} from './full.js?v=d7ea8f0e';
+import mkPatch from './patch.js?v=d7ea8f0e';
+import mkDark from './dark.js?v=d7ea8f0e';
+import mkLv6 from './levels6.js?v=d7ea8f0e';
+import mkTilt from './tilt.js?v=d7ea8f0e';
+import mkTp from './tp.js?v=d7ea8f0e';
+import mkMarket from './market.js?v=d7ea8f0e';
+import mkPark from './park.js?v=d7ea8f0e';
+import mkRun from './run.js?v=d7ea8f0e';
+import mkStars from './stars.js?v=d7ea8f0e';
+import {RGRAY,raccoonFace,faceMat} from './raccoon.js?v=d7ea8f0e';
+import mkFarm,{ANI,isA,ty,PRED} from './farm.js?v=d7ea8f0e';
 const $=i=>document.getElementById(i),sfx=au.sfx,rnd=Math.random;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('zoo_'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('zoo_'+k,JSON.stringify(v))}catch(e){}}};
 const opt=Object.assign({sens:1,vol:.8,mus:.55,eye:1.5,nar:2,tts:true,hi:!MOBILE},store.get('opt',{}));
@@ -82,7 +82,7 @@ function gossip(i,k){const f=FK(),l=GUEST.map((_,q)=>q).filter(q=>q!=i-20&&!(f.i
 const fake=i=>FK().indexOf(i-20),flr=()=>reg('flr',{r:0}).r;
 const H=[];
 // ---------- 第 7～10 關在 levels.js ----------
-const XO={DK,ci:()=>ci,mkSolo:sp=>solo(sp),cold:()=>L4.FR.spooky,patch:(...a)=>mkPatch(...a),get K(){return K},get mv(){return mv},cam,THREE,scene,me,A,ZONES,nav,sfx,au,rnd,pick,E,S,B,C,lam,glow,label,tex,clamp,lerp,damp,angd,rng,hash,shuffle,CH,flag,setF:k=>setF(k),reg,setR,sub:(...a)=>sub(...a),big:(...a)=>big(...a),knock:(...a)=>knock(...a),shielded:()=>shielded(),confetti:(...a)=>confetti(...a),hand:()=>hand(),bubble:(...a)=>bubble(...a),splash:(...a)=>splash(...a),go:(...a)=>go(...a),ring:(x,z)=>rings.push({x,z,t:0}),net,pn:i=>pn(i),myN:()=>myN(),ordOf:i=>ord.get(i)??-1,avs:{get:i=>avs.get(i)},$,MOBILE,zoneAt,R,cam,
+const XO={DK,ci:()=>ci,mkSolo:sp=>solo(sp),cold:()=>L4.FR.spooky,names:()=>[name||'路人甲',...[...net.peers].filter(([,o])=>o.d?.n).sort((a,b)=>(ord.get(a[0])??9)-(ord.get(b[0])??9)).map(([,o])=>String(o.d.n).slice(0,8))],patch:(...a)=>mkPatch(...a),get K(){return K},get mv(){return mv},cam,THREE,scene,me,A,ZONES,nav,sfx,au,rnd,pick,E,S,B,C,lam,glow,label,tex,clamp,lerp,damp,angd,rng,hash,shuffle,CH,flag,setF:k=>setF(k),reg,setR,sub:(...a)=>sub(...a),big:(...a)=>big(...a),knock:(...a)=>knock(...a),shielded:()=>shielded(),confetti:(...a)=>confetti(...a),hand:()=>hand(),bubble:(...a)=>bubble(...a),splash:(...a)=>splash(...a),go:(...a)=>go(...a),ring:(x,z)=>rings.push({x,z,t:0}),net,pn:i=>pn(i),myN:()=>myN(),ordOf:i=>ord.get(i)??-1,avs:{get:i=>avs.get(i)},$,MOBILE,zoneAt,R,cam,
   get H(){return H},thumbs:new Proxy({},{get:(_,k)=>thumbs[k]}),get clock(){return clock},get host(){return hostNow},get solo(){return solo_},get playing(){return playing},get modal(){return modal},get crowd(){return crowd},get hands(){return hands},get P(){return P},get seed(){return seed},sp:()=>CH[ci][0],phys,mkHero:()=>hero(CH[ci][0],PC[myN()],true),topOf:q=>{const h=hero(q,0xffffff,false),t=h.top;h.free?.();return t},get bait(){return bait},mk:{jar:()=>jarM(),clock:()=>clockM(),duck:()=>duckM()},tint:(...a)=>tint(...a),capOf:(...a)=>capOf(...a),headOf:(a,o)=>headOf(a,o),setThumb:(k,u)=>{thumbs[k]=u},shake:v=>{shake=Math.max(shake,v)},st:(k,n)=>{ST[k]+=n}};
 const TI=mkTilt({$,MOBILE,store,clamp,damp,sfx,sub:(...a)=>sub(...a),setModal:b=>setModal(b),zones:new Set([12,13,17])});XO.TI=TI;
 const L1=mkLv(XO),L2=mkLv2(XO),L3=mkLv3(XO),L4=mkLv4(XO),L5=mkLv5(XO),L6=mkLv6(XO),FM=mkFarm(XO),MK=mkMarket(XO,{FN,FQ}),PK=mkPark(XO,{LURE,food:(...a)=>food(...a)}),RU=mkRun(XO),AL=[L1,L2,L3,L4,L5,L6],lz=z=>z>16?L5:z>15?L4:z>12?L3:z>9?L2:L1,li=i=>i>148?L6:i>144?L5:i>141?L1:i>104?L4:i>94?L3:i>71?L2:L1,two=k=>(z,...a)=>lz(z)[k](z,...a),LV={...L1,L2,L3,L4,L5,L6,sim:(i,...a)=>li(i).sim(i,...a),onEv:(p,e)=>(e[1]>92?L6:e[1]>89?L5:e[1]>79?RU:e[1]>59?MK:e[1]>50?FM:e[1]>39?L4:e[1]>29?L3:e[1]>19?L2:L1).onEv(p,e),give:(p,R)=>{if(zoneAt(p.z)==0)FM.give(p,R);L1.give(p,R);L4.giveUp(p,R)},onSk:(p,c)=>{FM.onSk(p,c);L1.onSk(p,c);L3.onSk(p,c);L4.onSk(p,c);L5.onSk(p,c);L6.onSk(p,c)},player:(...a)=>{for(const l of AL)l.player(...a);FM.player(...a);RU.player(...a)},tests:(t,z,f)=>lz(z).tests(t,z,f),objective:two('objective'),tip:two('tip'),targets:two('targets'),danger:(z,...a)=>z==LZ?RU.danger():lz(z).danger(z,...a),help:two('help'),leg:z=>L1.leg(z),build:()=>{for(const l of AL)l.build();FM.build();MK.build();PK.build()},vis:(...a)=>{for(const l of AL)l.vis(...a);FM.vis(...a);MK.vis(...a);PK.vis(...a);partyVis(...a)},reset:()=>{for(const l of AL)l.reset();FM.reset();MK.reset();RU.reset();partyReset()},cam:(c,dt=1/60)=>{TP.cam(c,dt);L2.cam(c);L3.cam(c);L4.cam(c);L5.cam(c,dt);L6.cam(c,dt)},ele:z=>L1.ele(z),eleDo:z=>L1.eleDo(z),av:(v,d)=>{L3.av(v,d);L4.av(v,d);L5.av(v,d)}};
@@ -165,7 +165,7 @@ function bark(){if(clock<me.bcd)return;me.bcd=clock+1.2;ST.v++;me.bark++;au.cry(
 // 自己的錄音：狂按會越叫越尖，太吵的話附近居民會受不了
 let nzN=0,nzT=0,nzB=0;
 // 表情貼圖：8 隻動物 × 4 種心情，畫面上飄一張、頭上也飄一張
-const STK=new URL('../stickers.webp?v=0501c624',import.meta.url).href,stT=new THREE.TextureLoader().load(STK),stM={},st3=[];stT.colorSpace=THREE.SRGBColorSpace;$('hud').style.setProperty('--stk',`url(${STK})`);$('vcd').style.setProperty('--stk',`url(${STK})`);
+const STK=new URL('../stickers.webp?v=d7ea8f0e',import.meta.url).href,stT=new THREE.TextureLoader().load(STK),stM={},st3=[];stT.colorSpace=THREE.SRGBColorSpace;$('hud').style.setProperty('--stk',`url(${STK})`);$('vcd').style.setProperty('--stk',`url(${STK})`);
 const stMat=(c,e)=>stM[c*4+e]??=(()=>{const t=stT.clone();t.repeat.set(1/8,1/4);t.offset.set(c/8,(3-e)/4);t.needsUpdate=!!stT.image;const m=new THREE.SpriteMaterial({map:t,transparent:true,fog:false,toneMapped:false});if(!stT.image){m.visible=false;const w=()=>{if(stT.image){t.image=stT.image;t.needsUpdate=true;m.visible=true}else setTimeout(w,200)};w()}return m})();
 const stkEl=(c,e,cls)=>{const i=document.createElement('i');i.className='stk '+(cls||'');i.style.backgroundPosition=`${c/7*100}% ${e/3*100}%`;return i};
 let stS=0;function sticker(c,e,k,who,col){const box=$('stx'),max=who?4:6;const mine=[...box.children].filter(x=>!!x.dataset.w==!!who);if(mine.length>=max)mine[0].remove();const d=document.createElement('div');stS=(stS+1)%6;const land=innerWidth>innerHeight,sz=Math.round((who?54:62)*(innerWidth>900?1.5:1)*(1+Math.min(k-1,14)*.035));

@@ -1,8 +1,8 @@
 // 第 19 關：大熊的枕頭迷宮。大熊會看、會聽、會聞、會預判和包抄；玩家靠牆擋視線、躲枕頭堆、用道具逃出去
 // H 的編號：32、149、150 三隻大熊（1 人 1 隻、2～3 人 2 隻、4 人以上 3 隻）
 // 大熊狀態：0 不在場 1 追 2 起疑 3 抱住人 4 巡邏 5 去查看 6 搜索 7 嚇到或滑倒 8 放棄 9 大吼 10 翻枕頭堆 11 丟人 12 按鬧鐘 13 打瞌睡 14 翻牆（2 秒）
-import {NR as RN,NL,HALF} from './dark.js?v=0501c624';
-import * as M from './maze.js?v=0501c624';
+import {NR as RN,NL,HALF} from './dark.js?v=d7ea8f0e';
+import * as M from './maze.js?v=d7ea8f0e';
 export default X=>{
 const{THREE,scene,me,H,A,ZONES,sfx,au,rnd,pick,E,S:Sp,C,lam,glow,clamp,lerp,damp,angd,flag,setF,reg,setR,sub,big,confetti,bubble,net,avs,$}=X;
 const{CS,NC,NR,N,ZM,ZX,ZL,cell,cOf,rOf,cx,cz,NB,distTo,step,cast,los,keep,JSP,PILE,ITEM,DUCK,LEV,wallV,wallH,X0,NX,WH,WT,hy,HL}=M;

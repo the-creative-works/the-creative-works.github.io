@@ -12,7 +12,9 @@ export default X=>{const{THREE,scene,me,phys,clamp,lerp,damp,angd}=X,hyp=Math.hy
   mz=damp(mz,X.L6.hi()?1:0,3,dt);const fx=X.far?X.far(dt):0;let D=(R-mz*.5-Math.min(1,orb)*.3+fx*4.6)*big,U=up0-Math.min(1,orb)*.75+fx*3.7+mz*3.7;const top=X.roof(z,me);if(top!==null)U=Math.min(U,top-.35-me.y);
   // 背後有牆就把鏡頭往前收，牆壁不會擋住自己
   const px=co*.28,pz=-s*.28;let t=1;for(const q of[0,1,-1])t=Math.min(t,phys.ray(me.x+px*q,hy,me.z+pz*q,me.x-s*D+px*q,me.y+U,me.z-co*D+pz*q,1.5,1.3));
-  if(t<1)t=Math.max(.12,t-.3/D);const d=D*t,u=lerp(top!==null?Math.min(3.7*big+rideH(),top-.35-me.y):3.7*big+rideH()+mz*3,U,t);
+  if(t<1)t=Math.max(.12,t-.3/D);
+  // 進了冷藏室，鏡頭也要在門裡面
+  if(z==16&&me.x<-12.5&&X.L4.FR.inside(me)&&me.x-s*D*t>-12)t=clamp((me.x+12)/(s*D),.12,t);const d=D*t,u=lerp(top!==null?Math.min(3.7*big+rideH(),top-.35-me.y):3.7*big+rideH()+mz*3,U,t);
   rr=damp(rr,d,d<rr?22:5,dt);uu=damp(uu,u,u<uu?14:7,dt);if(Math.abs(rr-d)>9)rr=d;
   const f=k*k*(3-2*k);near=rr*f<1.05&&uu*f<2.5*sz;
   c.position.set(lerp(c.position.x,me.x-s*rr,f),lerp(c.position.y,me.y+uu+(me.sink>0?-.3:0),f),lerp(c.position.z,me.z-co*rr,f));
