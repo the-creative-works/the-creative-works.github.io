@@ -15,7 +15,7 @@ export function host(t){let b=null;for(const o of peers.values())if(alive(o)&&(o
 export function order(t){const a=[...peers.values()].map(o=>[+o.d.t||0,o.id]);a.push([t,myPeer]);a.sort((x,y)=>x[0]-y[0]||(x[1]<y[1]?-1:1));const m=new Map();a.forEach((q,i)=>m.set(q[1],i));return m}
 
 // ---------- 公開網址用的直連 ----------
-const PID='zoo-rampage-tw6-',PO=window.PEER_OPTS||{},wait=ms=>new Promise(r=>setTimeout(r,ms)),rid=()=>Math.random().toString(36).slice(2,10);
+const PID='zoo-rampage-tw7-',PO=window.PEER_OPTS||{},wait=ms=>new Promise(r=>setTimeout(r,ms)),rid=()=>Math.random().toString(36).slice(2,10);
 const diff=(a,b)=>{const o={};let n=0;for(const k in b)if(k[0]!='_'&&JSON.stringify(a[k])!==JSON.stringify(b[k])){o[k]=b[k];n++}return n?o:null};
 const ok=d=>d&&typeof d=='object'&&!Array.isArray(d);
 async function p2p(code,create,onErr){const id=rid(),mine={},st=new Map();let gen=0,P=null,hub=false,conn=null,dead=false,busy=false,cs=new Map(),sent={},last=0,rx=Date.now(),hubSent=new Map(),order_=[id];

@@ -24,7 +24,7 @@ export default X=>{const{THREE,scene,me,phys,clamp,lerp,damp,angd}=X,hyp=Math.hy
  function drop(h){if(h){h.removeFromParent();h.s0=undefined}}
  function self(dt,T){const on=X.playing&&!own()&&k>.25&&!near,tp=X.playing&&k>.25;document.body.classList.toggle('tp',tp);if(!tp&&hs){drop(hs);hs=null;if(X.playing)X.hand()}if(tp)X.hands.visible=false;
   const pc=X.pc();if(on&&(bsp!==X.sp()||bpc!==pc)){bsp=X.sp();bpc=pc;if(body){scene.remove(body);body.free?.()}body=X.mkHero();scene.add(body)}
-  if(body){const o=me.ok>0;if(o&&!body.pt)body.pt=X.patch(body,bsp);if(body.pt)body.pt.visible=o}
+  if(body){const cw=X.L4.FR.all();if(cw&&!body.cw){body.cw=X.L4.FR.crown(body.top);body.add(body.cw)}if(body.cw)body.cw.visible=cw;const o=me.ok>0;if(o&&!body.pt)body.pt=X.patch(body,bsp);if(body.pt)body.pt.visible=o}
   const vx=(me.x-lx)/Math.max(dt,.001),vz=(me.z-lz)/Math.max(dt,.001);let v=hyp(vx,vz);if(v>24)v=0;lx=me.x;lz=me.z;sp=damp(sp,v,14,dt);
   if(!body)return;body.visible=on;anchor.visible=on;if(!on){my=me.yaw;return}
   const face=me.swA>0||me.sat>0&&X.ci()!==4||me.cast>0,tg=!face&&sp>.6&&X.input()?Math.atan2(vx,vz):me.yaw;my+=angd(my,tg)*Math.min(1,dt*(sp>.6&&X.input()||face?13:4));

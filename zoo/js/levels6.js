@@ -1,8 +1,8 @@
 // 第 19 關：大熊的枕頭迷宮。大熊會看、會聽、會聞、會預判和包抄；玩家靠牆擋視線、躲枕頭堆、用道具逃出去
 // H 的編號：32、149、150 三隻大熊（1 人 1 隻、2～3 人 2 隻、4 人以上 3 隻）
 // 大熊狀態：0 不在場 1 追 2 起疑 3 抱住人 4 巡邏 5 去查看 6 搜索 7 嚇到或滑倒 8 放棄 9 大吼 10 翻枕頭堆 11 丟人 12 按鬧鐘 13 打瞌睡 14 翻牆（2 秒）
-import {NR as RN,NL,HALF} from './dark.js?v=fb440066';
-import * as M from './maze.js?v=fb440066';
+import {NR as RN,NL,HALF} from './dark.js?v=0501c624';
+import * as M from './maze.js?v=0501c624';
 export default X=>{
 const{THREE,scene,me,H,A,ZONES,sfx,au,rnd,pick,E,S:Sp,C,lam,glow,clamp,lerp,damp,angd,flag,setF,reg,setR,sub,big,confetti,bubble,net,avs,$}=X;
 const{CS,NC,NR,N,ZM,ZX,ZL,cell,cOf,rOf,cx,cz,NB,distTo,step,cast,los,keep,JSP,PILE,ITEM,DUCK,LEV,wallV,wallH,X0,NX,WH,WT,hy,HL}=M;
@@ -206,7 +206,7 @@ function vis(dt,mzn){const n=Math.abs(mzn-ZI)<=1,z0=Z0(),T=X.clock,inZ=mzn==ZI&&
   const j=cntJ()+(bz().r?0:-9);if(j!==js){const o=js;js=j;if(o>=0&&j>=0&&inZ&&!dn){if(j>=JN){big('大熊生氣了！','打開 3 道鎖，再去最後面拉開大門',3.2);sfx.big();X.shake(.6)}else if(j<o){sfx.no();sub(`大熊搶回一罐蜂蜜，現在 ${j}/${JN}`,2.6)}else{sfx.ding();if(j==2)big('大熊變聰明了！','牠們會搜索、聞腳印、翻枕頭堆',2.6);else sub(`拿到蜂蜜 ${j}/${JN}`,2)}}}
   {const q=bz().r?swN():0;if(q!==sj){const o=sj;sj=q;if(q>o&&o>=0&&inZ&&!dn){sfx.ding();if(q==3)big('鎖都開了！','跑到最後面，長按拉桿 3 秒',2.6);else sub(`開鎖 ${q}/3，大熊聽到了，快走！`,2.2)}}}
   // 緊張感：配樂、天色、暗角、視野
-  {const on=inZ&&!dn&&me.z>z0+ZM-2.5,ch=on&&(mine(1)||mine(14)||mine(3)),[b,d]=near(),nr=on&&b?clamp(1-(d-5)/17,0,1):0;if(ch)chT=2.2;else chT=Math.max(0,chT-dt);const sc=on?me.hug===1?4:chT>0&&!me.hug?3:st>1?2:1:0;au.st.muf=me.pl>=0;if(sc&&!wm){wm=1;au.warm()}if(au.st.scare!==sc)au.st.scare=sc;au.st.near=nr;
+  {const on=inZ&&!dn&&me.z>z0+ZM-2.5,ch=on&&(mine(1)||mine(14)||mine(3)),[b,d]=near(),nr=on&&b?clamp(1-(d-5)/17,0,1):0;if(ch)chT=2.2;else chT=Math.max(0,chT-dt);const sc=on?me.hug===1?4:chT>0&&!me.hug?3:st>1?2:1:X.cold()?1:0;au.st.muf=me.pl>=0;if(sc&&!wm){wm=1;au.warm()}if(au.st.scare!==sc)au.st.scare=sc;au.st.near=on?nr:X.cold()?.32:0;
     mo=damp(mo,on?1:0,1.8,dt);if(mo>.004||moL){moL=mo>.004;const q=moL?mo:0;li??=[scene.children.find(o=>o.isHemisphereLight),scene.children.find(o=>o.isDirectionalLight)];li[0].intensity=lerp(2.1,1.9,q);li[1].intensity=lerp(2.6,2.2,q);li[1].color.setHex(0xfff0cf).lerp(c1.setHex(0xffd9b0),q*.8);li[0].color.setHex(0xdff4ff).lerp(c1.setHex(0xc9d4ff),q*.8);scene.fog.color.setHex(0xc4ecff).lerp(c1.setHex(0x3a3f66),q);scene.background.copy(scene.fog.color)}
     dr=damp(dr,on?chT>0?.95:nr*.6+(st>1?.15:0):0,4,dt);const o=dr<.01?0:dr*(chT>0?.82+.18*Math.sin(T*9):1),s=o.toFixed(2);if(s!==drS)$('dread').style.opacity=drS=s;
     dkU(dt,on,ch,d,st);{const w=on&&mine(2),v=!on?0:me.hug===1?1:ch?.5+.3*nr:on&&mine(10)?.6:w?.12+.3*(w[0].wr||0):d<7?.16:0;au.hiss(v*.13*(X.playing?1:0))}
