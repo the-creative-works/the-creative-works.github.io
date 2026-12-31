@@ -1,5 +1,5 @@
 // 第 18 關：端珍奶過獨木橋（高空懸崖，傾斜手機保持平衡）
-import * as W from './route.js?v=16955828';
+import * as W from './route.js?v=fb440066';
 // H 的編號：145-146 搖橋的猴子、147 側風、148 哪幾個位置有人扶
 export default X=>{
 const{THREE,scene,me,H,A,ZONES,sfx,au,rnd,pick,E,S,C,lam,glow,clamp,lerp,damp,angd,flag,setF,reg,setR,sub,big,confetti,bubble,net,avs,TI}=X;

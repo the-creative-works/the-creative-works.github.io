@@ -6,7 +6,7 @@ export default X=>{const{THREE,scene,me,phys,clamp,lerp,damp,angd}=X,hyp=Math.hy
  const anchor=new THREE.Group();scene.add(anchor);
  const rideH=()=>me.ride?1.1*me.ride.a.s:0;
  // 這些情況由關卡自己畫（保齡球、牆洞、餐廳），或房子正在翻轉
- const own=()=>!!me.bw||X.L3.tpOn()||X.L4.tpOn()||X.L5.on(),rolling=()=>!!X.L2.roll?.in;
+ const own=()=>!!me.bw||X.L3.tpOn()||X.L4.tpOn()||X.L5.on()||X.L6.cine(),rolling=()=>!!X.L2.roll?.in;
  function cam(c,dt){const z=X.zoneAt(me.z),want=rolling()||!TPZ.has(z)?0:1;k=damp(k,want,want?6:16,dt);if(k<.004)return;
   const sz=clamp(X.size(),.55,1.9),big=.55+.45*sz,up0=clamp(3.1-me.pitch*1.7,1.1,4.7)*big+rideH(),Y=me.yaw+(orb=damp(orb,X.pull()?1.12:0,X.pull()?4:7,dt)),s=Math.sin(Y),co=Math.cos(Y),hy=me.y+HU*Math.min(sz,1.2)+rideH();
   mz=damp(mz,X.L6.hi()?1:0,3,dt);const fx=X.far?X.far(dt):0;let D=(R-mz*.5-Math.min(1,orb)*.3+fx*4.6)*big,U=up0-Math.min(1,orb)*.75+fx*3.7+mz*3.7;const top=X.roof(z,me);if(top!==null)U=Math.min(U,top-.35-me.y);
@@ -24,6 +24,7 @@ export default X=>{const{THREE,scene,me,phys,clamp,lerp,damp,angd}=X,hyp=Math.hy
  function drop(h){if(h){h.removeFromParent();h.s0=undefined}}
  function self(dt,T){const on=X.playing&&!own()&&k>.25&&!near,tp=X.playing&&k>.25;document.body.classList.toggle('tp',tp);if(!tp&&hs){drop(hs);hs=null;if(X.playing)X.hand()}if(tp)X.hands.visible=false;
   const pc=X.pc();if(on&&(bsp!==X.sp()||bpc!==pc)){bsp=X.sp();bpc=pc;if(body){scene.remove(body);body.free?.()}body=X.mkHero();scene.add(body)}
+  if(body){const o=me.ok>0;if(o&&!body.pt)body.pt=X.patch(body,bsp);if(body.pt)body.pt.visible=o}
   const vx=(me.x-lx)/Math.max(dt,.001),vz=(me.z-lz)/Math.max(dt,.001);let v=hyp(vx,vz);if(v>24)v=0;lx=me.x;lz=me.z;sp=damp(sp,v,14,dt);
   if(!body)return;body.visible=on;anchor.visible=on;if(!on){my=me.yaw;return}
   const face=me.swA>0||me.sat>0&&X.ci()!==4||me.cast>0,tg=!face&&sp>.6&&X.input()?Math.atan2(vx,vz):me.yaw;my+=angd(my,tg)*Math.min(1,dt*(sp>.6&&X.input()||face?13:4));
@@ -39,5 +40,5 @@ export default X=>{const{THREE,scene,me,phys,clamp,lerp,damp,angd}=X,hyp=Math.hy
    if(h.pil){h.scale.setScalar(h.s0*1.75);h.position.set((.82-w*.7)*S,(1+w*.35)*S,(.35+w*.75)*S);h.rotation.set(w*1.5,-w*.6,-.25)}
    else{h.scale.setScalar(h.s0*(me.cy>=0?h.egg?3.4:2.6:me.an>=0?1.9:2.2));h.position.set(0,b.top*S+.02+Math.abs(Math.sin(T*9))*(sp>.6?.07:0),0);h.rotation.set(0,me.cy>=0||me.an>=0?0:T*.4,Math.sin(T*9)*(sp>.6?.06:0))}}}
  // 離鏡頭太近的動物先不畫，免得整個畫面被擋住
- const hide=(a,cx,cy,cz)=>X.playing&&k>.5&&hyp(a.x-cx,a.z-cz)<.95*a.s+.25&&cy<a.y+2.1*a.s;
+ const hide=(a,cx,cy,cz)=>!X.L6.cine()&&X.playing&&k>.5&&hyp(a.x-cx,a.z-cz)<.95*a.s+.25&&cy<a.y+2.1*a.s;
  return{cam,self,hide,get on(){return k>.25},jump(){k=1;rr=R;uu=3.1;my=me.yaw;lx=me.x;lz=me.z}}};

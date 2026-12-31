@@ -1,3 +1,4 @@
+import mkHorror from './horror.js?v=fb440066';
 // 動物叫聲、配樂全部用程式合成，沒有外部音檔
 let ac,out,comp,nb,ds,lp;export let ready=false;const G={};
 export const opt={vol:.9,tts:true};
@@ -37,7 +38,7 @@ export const sfx={
   honk(pos){for(const f of[440,554])tone(f,.18,{w:'square',v:.1,pos});for(const f of[440,554])tone(f,.3,{w:'square',v:.1,pos,at:.24})},rumble(pos){nz(.22,{f:160,v:.6,pos})},
   note(sp,i,pos){const f=[262,392,523,784][i];tone(f,.5,{w:'triangle',v:.28,pos});tone(f*2,.3,{v:.08,pos});cry(sp,pos)}
 };
-export const st={scare:0,near:0,chase:0,party:0,on:false,music:.55};
+export const st={was:0,muf:false,scare:0,near:0,chase:0,party:0,on:false,music:.55};
 // 大熊：聲帶脈衝＋喉嚨共鳴＋氣音＋破音，直接算波形。0 大吼 1 低吼 2 追逐短吼 3 喘氣
 const bearB=[];function bearBuf(k){if(bearB[k])return bearB[k];const R=ac.sampleRate,L=[1.9,1.2,.62,.5][k],b=ac.createBuffer(1,R*L|0,R),d=b.getChannelData(0),F=[[[430,4,1],[880,4,1.7],[1650,4,2.1],[2700,4,1.7]],[[300,4,1],[640,4,1.6],[1200,4,1.6]],[[480,4,1],[980,4,1.9],[1900,4,2.2]],[[700,2,.7],[1500,2,.5]]][k],z=new Float64Array(8);let ph=0,n1=0,jt=0;
   for(let i=0;i<d.length;i++){const t=i/R,u=t/L;if(i%180==0)jt=(Math.random()-.5)*2;const f0=[92+70*Math.sin(Math.PI*Math.min(1,u*1.3))**.7-38*u,58+10*Math.sin(u*9),120-46*u,60][k]*(1+jt*.09);ph+=f0/R;const p=ph%1,w=Math.random()*2-1;n1+=(w-n1)*.35;const gl=(p<.4?Math.sin(p/.4*Math.PI):-.32)+(((ph*.5)%1)<.5?.28:-.28),am=.62+.38*Math.sin(t*6.283*[31,22,36,9][k]+jt),br=[.75,.5,.8,1.5][k];let x=(k==3?0:gl*am)+n1*br*(k==3?1:am),y=k==3?0:x*.35;
@@ -48,27 +49,15 @@ const bearB=[];function bearBuf(k){if(bearB[k])return bearB[k];const R=ac.sample
 export function bear(k,pos,v=1,rate=1){if(!ready)return;const a=ac.createBufferSource();a.buffer=bearBuf(k);a.playbackRate.value=rate*(.94+Math.random()*.12);a.connect(dst(pos,v,.7));a.start()}
 // 大熊奔跑：四隻腳兩下一組，低頻加上手機喇叭聽得到的拍擊聲
 export function gallop(pos,v=1){for(const[a,g]of[[0,1],[.085,.72]]){tone(190,.15,{to:52,v:.8*v*g,pos,at:a});tone(330,.06,{to:120,w:'triangle',v:.4*v*g,pos,at:a});nz(.1,{f:1100,to:300,v:1.3*v*g,pos,at:a});nz(.04,{f:1900,ft:'bandpass',v:.8*v*g,pos,at:a})}}
-export const warm=()=>{if(ready)for(let k=0;k<4;k++)setTimeout(()=>bearBuf(k),k*120)};
-// 枕頭迷宮配樂：原本的遊戲主題曲改成小調，再加走音和突然的轉調。1 躲藏（音樂盒） 2 最後階段（加心跳、滴答、半音疊聲） 3 被追（快板重鼓）
-let sL=0,sK=0;const MIN={2:2,4:3,9:8,11:10},mi=m=>m<0?m:MIN[m]??m,SH=[0,0,0,1,0,0,-1,0],KEY=[0,-1,1,-2,0,3,-1,1],RISE=[0,0,1,1,2,2,3,6];
-function scareTick(t){const m=st.scare,N=st.near,sp=m==3?.108:m==2?.18:.235-.045*N;if(m!==sL){if(!sL){step=0;sK=0}sL=m;bt=Math.max(t,Math.min(bt,t+.05));if(m==3){nz(1.1,{f:300,to:4200,ft:'bandpass',v:.4*st.music});for(const f of[311,330,466,494])tone(f,1,{w:'sawtooth',v:.1*st.music,to:f*1.05})}}if(bt<t-.5)bt=t;
-  while(bt<t+.14){const at=Math.max(0,bt-t),s=step%8,bar=(step>>3)%8,v=st.music*(t<duckT?.45:1);if(step%64==0)sK++;const r=CH[bar],up=KEY[(sK-1+8)%8]+(m==3?RISE[bar]:SH[bar]),M=mi(MEL[bar][s]);
-    // 像快沒電的卡帶：音高慢慢飄，越靠近大熊飄越多
-    const wow=2**((Math.sin(step*.37)*.22+Math.sin(step*1.9)*.1)*(m==3?.5:1+N)/12),n=(k,f)=>f*2**((k+up)/12)*wow,last=s==4&&MEL[bar][5]<0&&MEL[bar][6]<0;
-    if(m==3){if(s%2==0)tone(150,.15,{to:42,v:(s%4==0?.6:.34)*v,at});if(s%4==0)nz(.05,{f:1500,v:.5*v,at});if(s%4==2)nz(.13,{f:1900,ft:'bandpass',v:.9*v,at});if(s%2)nz(.025,{f:7500,ft:'highpass',v:.14*v,at});
-      for(const f of[131,262])tone(n(r+(s%4==3?1:0),f),.1,{w:'sawtooth',v:.13*v,at});if(s%4==2)for(const c of[3,6,7])tone(n(r+c,262),.12,{w:'sawtooth',v:.08*v,at});
-      if(M>=0){tone(n(M,523),.14,{w:'square',v:.1*v,at});tone(n(M+12,523),.1,{w:'triangle',v:.09*v,at});if(bar%2)tone(n(M-1,523),.12,{w:'sawtooth',v:.04*v,at})}}
-    else{if(s%4==0)tone(n(r+(s?-5:0),131),.5,{w:'triangle',v:.27*v,at});if(s%4==2)for(const c of bar==5?[3,6]:[3,7])tone(n(r+c,262),.16,{w:'square',v:.035*v,at});
-      if(M>=0){const f=n(M,523);tone(f,last?1.1:.7,{v:.17*v,at,to:last?f*.944:undefined});tone(f*2.006,.4,{v:.05*v,at});if(m==2||N>.5)tone(f*1.0595,.45,{w:'triangle',v:(m==2?.055:.04)*v,at:at+.03})}
-      if(s==0&&bar%4==0)for(const k of[0,.35])tone(n(r+k,65.4*2),4,{w:'triangle',v:.09*v,a:1.4,at});if(s%2==1)nz(.03,{f:5200,ft:'bandpass',q:4,v:(m==2?.3:.1)*v,at});
-      if(m==2||N>.35){if(s%4==0){tone(105,.16,{to:46,v:(m==2?.5:.42*N)*v,at});tone(95,.15,{to:42,v:(m==2?.36:.3*N)*v,at:at+.15})}}
-      if(bar==7&&s==4)tone(n(6,262),1.6,{w:'sawtooth',v:.035*v,a:.5,at,to:n(5,262)})}
-    step++;bt+=sp}}
+export const warm=()=>{if(ready)for(let k=0;k<4;k++)setTimeout(()=>bearBuf(k),k*120);if(ready)hz().load()};
+// 枕頭迷宮的配樂在 horror.js
+let HZ=null;const hz=()=>HZ??=mkHorror(ac,out);export const hiss=v=>{if(ready&&(HZ||v>.02))hz().hiss(v)},bite=()=>{if(ready)hz().bite()};
+export const swell=()=>{if(!ready)return;bear(0,undefined,1.9,.78);bear(0,undefined,1.3,1.05);nz(1.5,{f:3800,to:700,ft:'bandpass',v:.55});tone(70,1.6,{to:30,v:.9})};
 let bt=0,step=0,duckT=0;const MEL=[[7,-1,4,7,9,-1,7,-1],[5,-1,4,2,0,-1,-1,-1],[4,4,5,7,9,7,5,4],[2,-1,7,-1,4,-1,-1,-1],[7,-1,4,7,12,-1,9,-1],[11,-1,9,7,5,-1,-1,-1],[4,5,7,4,2,4,5,2],[0,-1,0,-1,0,-1,-1,-1]],CH=[0,5,0,7,0,5,7,0];
-function tick(){if(!ready)return;const t=now();if(!st.on||st.hold){bt=t;return}if(st.scare){scareTick(t);return}if(sL){sL=0;step=0}const fast=st.chase>.3||st.party,sp=fast?.115:.16;if(bt<t-.5)bt=t;while(bt<t+.14){const at=Math.max(0,bt-t),s=step%8,bar=(step>>3)%8,v=st.music*(t<duckT?.35:1),r=CH[bar],up=fast?2:0;
+function tick(){if(!ready)return;const t=now();if(!st.on||st.hold){bt=t;if(st.was){st.was=0;HZ?.stop()}return}if(st.scare){st.was=1;hz().tick(st,t<duckT);return}if(st.was){st.was=0;step=0;HZ?.stop()}const fast=st.chase>.3||st.party,sp=fast?.115:.16;if(bt<t-.5)bt=t;while(bt<t+.14){const at=Math.max(0,bt-t),s=step%8,bar=(step>>3)%8,v=st.music*(t<duckT?.35:1),r=CH[bar],up=fast?2:0;
     if(s%4==0)tone(131*2**((r+up)/12)*(s?.75:1),.2,{w:'triangle',v:.3*v,at});if(s%4==2)for(const c of[4,7])tone(262*2**((r+c+up)/12),.08,{w:'square',v:.035*v,at});const m=MEL[bar][s];if(m>=0)tone(523*2**((m+up)/12),.15,{w:'triangle',v:.17*v,at});if(s%2==1)nz(.03,{f:7000,ft:'highpass',v:.07*v,at});if(fast&&s%2==0)tone(120,.1,{to:45,v:.32*v,at});if(fast&&s%4==2)nz(.08,{f:2200,ft:'bandpass',v:.2*v,at});step++;bt+=sp}}
 // ---------- 旁白與喊話：預先錄好的自然人聲 ----------
-import {NARR,SHOUT,AWARD,MORE,EXTRA,LAST,FIN,COOK} from './voice-data.js?v=16955828';
+import {NARR,SHOUT,AWARD,MORE,EXTRA,LAST,FIN,COOK} from './voice-data.js?v=fb440066';
 const RATE=[1.1,.97,1.04,1.24,.93,1.06,.84,1.1],buf={};let nar=0,cur=null,sh=null;
 const load=f=>buf[f]||(buf[f]=fetch('voice/'+f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).catch(()=>{delete buf[f];return null}));
 function play(b,t,o){const a=ac.createBufferSource();a.buffer=b;a.playbackRate.value=o.rate||1;a.connect(dst(o.pos,o.v,0));a.start(0,t[0],t[1]+.05);return a}
