@@ -1,5 +1,5 @@
 // 端珍奶過懸崖：三段橋接成一條路線（關卡和場景共用）。z 從這一區的入口算起
-import {THREE,clamp,lerp} from './core.js?v=7419e819';
+import {THREE,clamp,lerp} from './core.js?v=6d2484e6';
 export const ZA=11,ZE=321,ZL=335,LR=.42;
 const P=[[0,.12,10.4],[-6,.4,12.4],[-12.4,1,17],[-12,1.4,23.4],[-4.6,1.2,28],[4.6,1.2,30.4],[12.2,1.6,34],[12.4,1.4,40],[6.6,1,44.8],[0,.9,48.6],[0,.9,53.5],[0,.9,58.4]];
 const wave=(z,n,gap,s,y0)=>{for(let i=0;i<n;i++){const x=s*(11.6+(i*37%5)*.35),q=z+i*gap,y=y0+Math.sin((i+.5)/n*Math.PI)*2.4+Math.sin(i*2.3)*.45;P.push([x,y,q-2.5],[x*1.03,y+.1,q+2.5]);s=-s}};

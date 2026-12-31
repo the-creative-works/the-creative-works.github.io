@@ -1,6 +1,6 @@
 // 基礎工具：亂數、貼圖、食物與車子模型、碰撞、尋路
 import * as THREE from 'three';
-import {TEX,MODELS,BIN} from './kit-data.js?v=7419e819';
+import {TEX,MODELS,BIN} from './kit-data.js?v=6d2484e6';
 export {THREE};
 export const MOBILE=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad/i.test(navigator.userAgent);
 export const clamp=(x,a,b)=>x<a?a:x>b?b:x, lerp=(a,b,t)=>a+(b-a)*t;
@@ -61,7 +61,7 @@ export class Phys{constructor(){this.g=new Map();this.all=[]}
   ray(ax,ay,az,bx,by,bz,minH=0,minW=0){const dx=bx-ax,dy=by-ay,dz=bz-az;let best=1;const seen=this._s||(this._s=new Set());seen.clear();
     const len=Math.hypot(dx,dz),n=Math.max(1,Math.ceil(len/2));
     for(let s=0;s<=n;s++){const a=this.g.get(Math.floor((ax+dx*s/n)/4)*10000+Math.floor((az+dz*s/n)/4));if(!a)continue;
-      for(const c of a){if(!c.on||c.ghost||seen.has(c)||c.y1-c.y0<minH||Math.max(c.x1-c.x0,c.z1-c.z0)<minW)continue;seen.add(c);let t0=0,t1=best;
+      for(const c of a){if(!c.on||c.ghost||c.sky||seen.has(c)||c.y1-c.y0<minH||Math.max(c.x1-c.x0,c.z1-c.z0)<minW)continue;seen.add(c);let t0=0,t1=best;
         const T=(o,d,l,h)=>{if(Math.abs(d)<1e-7)return o>=l&&o<=h;let a=(l-o)/d,b=(h-o)/d;if(a>b){const q=a;a=b;b=q}if(a>t0)t0=a;if(b<t1)t1=b;return t0<=t1};
         if(T(ax,dx,c.x0,c.x1)&&T(ay,dy,c.y0,c.y1)&&T(az,dz,c.z0,c.z1)&&t0<best)best=t0}}return best}
   // 角色移動：回傳是否著地

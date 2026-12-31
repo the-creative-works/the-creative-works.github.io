@@ -1,10 +1,11 @@
 // 動物小鎮地圖：農場、市集、公園、舞台、大街
-import {THREE,MOBILE,rng,pick,lam,glow,tex,noise,label,kitGeo,kitMat,kitInfo,Boxes,Phys,Nav,FONT,E,S,B,C} from './core.js?v=7419e819';
-import mkHouse from './house.js?v=7419e819';
-import mkKitchen from './kitchen.js?v=7419e819';
-import * as WAY from './route.js?v=7419e819';
-import {geo,info,vmat} from './models.js?v=7419e819';
-export const ZONES=[{n:'雞飛狗跳農場',sub:'第 1 關 ★★☆☆☆｜撿蛋抓動物，別被叼走',z0:0,z1:60},{n:'肚子餓市集',sub:'第 2 關 ★★★☆☆｜猜謎語，評價保住 3 顆星',z0:70,z1:130},{n:'喬位子公園',sub:'第 3 關 ★★☆☆☆｜用食物帶 4 隻動物坐好',z0:140,z1:200},{n:'五音不全合唱團',sub:'第 4 關 ★★★☆☆｜照舞台的順序拍動物',z0:210,z1:270},{n:'誰是冒牌貨派對',sub:'第 5 關 ★★★★☆｜抓冒牌猴子，別弄壞氣氛',z0:280,z1:340},{n:'彩色果凍舞池',sub:'第 6 關 ★★★★☆｜照題目站，撐過 8 回合',z0:350,z1:410},{n:'動物照相館',sub:'第 7 關 ★★★☆☆｜照大照片把動物排好',z0:420,z1:480},{n:'鏡子迷宮',sub:'第 8 關 ★★★★☆｜一隻說真話，選對門',z0:490,z1:585},{n:'枕頭大戰',sub:'第 9 關 ★★★★☆｜守住棉被，撐過 3 波',z0:595,z1:655},{n:'巨大章魚燒',sub:'第 10 關 ★★★★★｜把章魚腳做成章魚燒',z0:665,z1:725},{n:'上下顛倒屋',sub:'第 11 關 ★★★★☆｜每間完成任務，拿 5 把鑰匙',z0:735,z1:795},{n:'夾娃娃機大逃亡',sub:'第 12 關 ★★★★☆｜推扭蛋進圈，夾走 12 顆',z0:805,z1:865},{n:'人體保齡球',sub:'第 13 關 ★★★★★｜滾下去撞企鵝，共 3 局',z0:875,z1:935},{n:'動物牆洞',sub:'第 14 關 ★★★★☆｜鑽進自己形狀的洞',z0:945,z1:1005},{n:'動物百貨電梯',sub:'第 15 關 ★★★★★｜照牌子做，完成 10 層',z0:1015,z1:1075},{n:'牧場分身術',sub:'第 16 關 ★★★★★｜錄分身幫你踩踏板',z0:1085,z1:1145},{n:'動物餐廳',sub:'第 17 關 ★★★★★｜人越多段數越多，門口可換難度',z0:1155,z1:1215},{n:'端珍奶過獨木橋',sub:'第 18 關 ★★★★★｜三段懸崖獨木橋，送到 3 杯',z0:1225,z1:1560},{n:'大熊睡午覺',sub:'第 19 關 ★★★★★｜偷拿 5 罐蜂蜜，別吵醒牠',z0:1570,z1:1630},{n:'全鎮大暴走',sub:'最後一關 ★★★★★｜拉開距離，跑到終點',z0:1640,z1:2150}].map(z=>({...z,start:[0,z.z0-(z.z0?5:-3)],h:60}));
+import {THREE,MOBILE,rng,pick,lam,glow,tex,noise,label,kitGeo,kitMat,kitInfo,Boxes,Phys,Nav,FONT,E,S,B,C} from './core.js?v=6d2484e6';
+import mkHouse from './house.js?v=6d2484e6';
+import mkKitchen from './kitchen.js?v=6d2484e6';
+import * as MAZE from './maze.js?v=6d2484e6';
+import * as WAY from './route.js?v=6d2484e6';
+import {geo,info,vmat} from './models.js?v=6d2484e6';
+export const ZONES=[{n:'雞飛狗跳農場',sub:'第 1 關 ★★☆☆☆｜撿蛋抓動物，別被叼走',z0:0,z1:60},{n:'肚子餓市集',sub:'第 2 關 ★★★☆☆｜猜謎語，評價保住 3 顆星',z0:70,z1:130},{n:'喬位子公園',sub:'第 3 關 ★★☆☆☆｜用食物帶 4 隻動物坐好',z0:140,z1:200},{n:'五音不全合唱團',sub:'第 4 關 ★★★☆☆｜照舞台的順序拍動物',z0:210,z1:270},{n:'誰是冒牌貨派對',sub:'第 5 關 ★★★★☆｜抓冒牌猴子，別弄壞氣氛',z0:280,z1:340},{n:'彩色果凍舞池',sub:'第 6 關 ★★★★☆｜照題目站，撐過 8 回合',z0:350,z1:410},{n:'動物照相館',sub:'第 7 關 ★★★☆☆｜照大照片把動物排好',z0:420,z1:480},{n:'鏡子迷宮',sub:'第 8 關 ★★★★☆｜一隻說真話，選對門',z0:490,z1:585},{n:'枕頭大戰',sub:'第 9 關 ★★★★☆｜守住棉被，撐過 3 波',z0:595,z1:655},{n:'巨大章魚燒',sub:'第 10 關 ★★★★★｜把章魚腳做成章魚燒',z0:665,z1:725},{n:'上下顛倒屋',sub:'第 11 關 ★★★★☆｜每間完成任務，拿 5 把鑰匙',z0:735,z1:795},{n:'夾娃娃機大逃亡',sub:'第 12 關 ★★★★☆｜推扭蛋進圈，夾走 12 顆',z0:805,z1:865},{n:'人體保齡球',sub:'第 13 關 ★★★★★｜滾下去撞企鵝，共 3 局',z0:875,z1:935},{n:'動物牆洞',sub:'第 14 關 ★★★★☆｜鑽進自己形狀的洞',z0:945,z1:1005},{n:'動物百貨電梯',sub:'第 15 關 ★★★★★｜照牌子做，完成 10 層',z0:1015,z1:1075},{n:'牧場分身術',sub:'第 16 關 ★★★★★｜錄分身幫你踩踏板',z0:1085,z1:1145},{n:'動物餐廳',sub:'第 17 關 ★★★★★｜人越多段數越多，門口可換難度',z0:1155,z1:1215},{n:'端珍奶過獨木橋',sub:'第 18 關 ★★★★★｜三段懸崖獨木橋，送到 3 杯',z0:1225,z1:1560},{n:'大熊的枕頭迷宮',sub:'第 19 關 ★★★★★｜躲開大熊，拿 5 罐蜂蜜逃出去',z0:1570,z1:1675},{n:'全鎮大暴走',sub:'最後一關 ★★★★★｜拉開距離，跑到終點',z0:1685,z1:2195}].map(z=>({...z,start:[0,z.z0-(z.z0?5:-3)],h:60}));
 export const LZ=ZONES.length-1,BR=LZ-1;
 export const phys=new Phys(),root=new THREE.Group(),zg=[],nav=[];
 export const A={coins:[],bounce:[],doors:[],spin:[],bananas:[],homes:[],plates:[],stalls:[],seats:[],cars:[],lamps:[],hur:[]};
@@ -93,18 +94,28 @@ function floor(){const Z=new Zone(),r=rng(17);Z.z=ZONES[5];const{z0}=Z.z;shell(Z
   const bx=Z.add(E(S(1.3,20,14),new THREE.MeshPhongMaterial({color:0xffffff,specular:0xffffff,shininess:160,flatShading:true})),0,10.5,fz+14);A.spin.push(bx);Z.add(E(C(.04,.04,30,4),M.white),0,26,fz+14);
   for(const[x,z]of[[-25,12],[26,14],[-27,34],[26,36],[-22,53],[23,54]])tree(Z,r,x,z0+z,2.2);house(Z,r,-27,z0+24,1.57,'House_1');house(Z,r,27,z0+25,-1.57,'House_2');hay(Z,-21,z0+10);hay(Z,21,z0+46);coin(-21,5,z0+10);coin(4.45,2.6,z0+52);ban(-15,z0+12);ban(15,z0+47);deco(Z,r,90,(x,z)=>Math.abs(x)>19||z<fz-2);Z.done();return Z}
 // ---- 第 7 關：大熊家的院子 ----
-function bearHome(){const Z=new Zone(),r=rng(18);Z.z=ZONES[BR];const{z0}=Z.z;shell(Z,BR,r);const bz=z0+42;A.bed=[0,bz];
-  // 大床
-  Z.box(M.wood,-3.4,0,bz-3.6,3.4,.7,bz+4.2);Z.box(M.white,-3.2,.7,bz-3.4,3.2,1.05,bz+4);Z.box(M.wood,-3.6,0,bz+4.1,3.6,3.2,bz+4.6);Z.box(M.c[1],-3.3,.7,bz-3.5,3.3,1.14,bz-.4,{solid:false});for(const s of[-1,1])Z.add(E(S(.32),M.c[2]),s*3.4,3.4,bz+4.35);const pl=Z.add(E(S(1.5,20,14),M.white,0,0,0,[1.6,.36,.75]),0,1.25,bz+2.7);
-  // 蜂蜜推車
-  A.cart=[0,z0+8];Z.put('Cart',4.6,z0+8,1.57,1.7,{fit:.8});Z.sign('蜂蜜放這裡',4.6,3,z0+8.2,Math.PI,3,.8,{size:92,bg:'#ffd23f'});
-  A.jars=[[-7.5,bz-1],[7.5,bz-1],[0,bz+8.5],[-19,z0+33],[19,z0+30]];for(const[x,z]of A.jars){Z.put('TreeStump',x,z,0,1.3,{fit:.7})}
-  // 可以躲的大抱枕：大熊看不到後面
-  A.hide=[[-7,14,0],[7,16,1],[-12,24,2],[1,25,3],[13,24,4],[-14,41,5],[14,41,0],[-7,52,1],[8,52,2]].map(([x,z,c])=>[x,z0+z,c]);for(const[x,z,c]of A.hide){const m=Z.add(E(S(1,28,18),M.c[c],0,0,0,[2.2,1.2,.95]),x,1.08,z);for(const s of[-1,1]){Z.add(E(S(.2,10,8),M.white),x+s*2,1.05,z)}phys.add({x0:x-1.9,x1:x+1.9,z0:z-.75,z1:z+.75,y0:0,y1:2.05})}
-  // 地上的橡皮鴨：踩到會叫
-  A.ducks=[[-3.5,30],[4,32],[-9,35],[9.5,35],[-4.5,47],[5,48],[15,33],[-15.5,30],[0,20],[-1.5,14],[-11,20],[10,19],[1.5,26]].map(([x,z])=>[x,z0+z]);A.clocks=[[-10,z0+9],[-22,z0+40],[22,z0+42]];
-  house(Z,r,-26,z0+20,1.57,'House_2');house(Z,r,26,z0+18,-1.57,'House_1');for(const[x,z]of[[-25,8],[24,8],[-27,33],[27,34],[-24,53],[25,54],[-13,56],[14,56]])tree(Z,r,x,z0+z,2.3);Z.sign('大熊的家\n睡覺中，請勿打擾',-8,2.6,z0+4.2,Math.PI,4.4,1.7,{size:60});for(const s of[-1,1])Z.box(M.wood,-8+s*1.8-.08,0,z0+4.25,-8+s*1.8+.08,1.8,z0+4.4);
-  coin(0,5,bz+4.35);coin(24,3,z0+50);coin(-24,2.8,z0+26);deco(Z,r,150,(x,z)=>Math.hypot(x,z-bz)>8);Z.done();return Z}
+// 一顆飽滿的長枕頭：四邊圓、中間鼓
+function pillowGeo(){const g=new THREE.SphereGeometry(1,14,8),p=g.attributes.position,u=g.attributes.uv,q=(v,e)=>Math.sign(v)*Math.abs(v)**e;for(let i=0;i<p.count;i++){const x=q(p.getX(i),.42),y=q(p.getY(i),.55),z=q(p.getZ(i),.62);p.setXYZ(i,x*.5,y*.5,z*.5*(1-.16*x**4));u.setXY(i,x*.5+.5,y*.5+.5)}g.computeVertexNormals();return g}
+function pillowTex(k){return tex(512,256,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);if(k==0){g.fillStyle='rgba(255,255,255,.0)';for(let j=0;j<5;j++)for(let i=0;i<9;i++){g.fillStyle='#dfe6f5';g.beginPath();g.arc(i*62+(j%2?31:0)+8,j*56+20,9,0,7);g.fill()}}else if(k==1){g.fillStyle='#e3e8f4';for(let i=0;i<9;i++)g.fillRect(i*60+10,0,24,h)}else{g.strokeStyle='#dce3f2';g.lineWidth=7;for(let i=-4;i<12;i++){g.beginPath();g.moveTo(i*58,0);g.lineTo(i*58+h,h);g.stroke();g.beginPath();g.moveTo(i*58+h,0);g.lineTo(i*58,h);g.stroke()}}g.strokeStyle='#b9c3dc';g.lineWidth=6;g.setLineDash([16,11]);g.strokeRect(20,18,w-40,h-36)},{clamp:1})}
+const PCOL=[0xffb3c8,0xa9d4ff,0xffe08a,0xbfe8a8,0xd3c1ff,0xffcba6,0xfff6e6];
+function bearHome(){const Z=new Zone(),r=rng(18);Z.z=ZONES[BR];const{z0}=Z.z,{CS,NC,NR,NX,X0,ZM,ZX,ZL,WT,WH,wallV,wallH,post,PILE,LEV}=MAZE;shell(Z,BR,r);A.bed=[0,z0+50];A.cart=[0,z0+8];A.jars=[];A.hide=[];A.ducks=[];A.clocks=[];
+  // 拼布床單當地板
+  {const qt=tex(512,512,(g,w,h)=>{const c=['#f7e7ff','#e6f3ff','#fff4d8','#e9f8e0','#ffe9ef'];for(let j=0;j<4;j++)for(let i=0;i<4;i++){g.fillStyle=c[(i*2+j*3)%5];g.fillRect(i*128,j*128,128,128);g.fillStyle='#ffffff99';if((i+j)%2)for(let k=0;k<4;k++){g.beginPath();g.arc(i*128+34+k%2*60,j*128+34+(k>>1)*60,9,0,7);g.fill()}else{g.save();g.translate(i*128+64,j*128+64);g.beginPath();for(let k=0;k<10;k++){const a=k/10*6.283-1.571,R=k%2?12:28;g.lineTo(Math.cos(a)*R,Math.sin(a)*R)}g.fill();g.restore()}}g.strokeStyle='#c9bfe0';g.lineWidth=4;g.setLineDash([12,9]);for(let i=0;i<4;i++){g.strokeRect(i*128+6,-4,116,h+8);g.strokeRect(-4,i*128+6,w+8,116)}});Z.box(lam(0xffffff,{map:qt}),X0-1,-.02,z0+ZM-1,-X0+1,.05,z0+ZX+1,{ts:10,solid:false,skip:'x+x-z+z-y-'})}
+  // 枕頭牆：下面一顆長的、上面疊一顆；交會的地方放圓鼓鼓的抱枕柱
+  const pg=pillowGeo(),CH=8,L=[...Array(CH*3)].map(()=>[]),m4=new THREE.Matrix4(),qn=new THREE.Quaternion(),ev=new THREE.Euler(),put=(x,y,z,ry,sx,sy,sz,c,rz=0,rx=0)=>L[Math.max(0,Math.min(CH-1,Math.floor((z-ZM)/((ZL-ZM)/CH))))*3+Math.floor(r()*3)].push([m4.compose(new THREE.Vector3(x,y,z0+z),qn.setFromEuler(ev.set(rx,ry,rz)),new THREE.Vector3(sx,sy,sz)).clone(),c]);
+  let last=0;const col=()=>{let c;do c=Math.floor(r()*PCOL.length);while(c==last);last=c;return PCOL[c]},solid=(x0,x1,a,b)=>{phys.add({x0,x1,z0:z0+a,z1:z0+b,y0:0,y1:WH});phys.add({x0,x1,z0:z0+a,z1:z0+b,y0:WH,y1:60,sky:1})};
+  const seg=(x,z,v)=>{const ry=v?Math.PI/2:0,w=CS-.55;put(x,.6,z,ry+(r()-.5)*.03,w,1.26,1.42,col());if(r()<.45){const o=w/4+.02,s=r()<.5?1:-1;for(const q of[-1,1])put(x+(v?0:q*o),1.62+(q*s>0?.05:0),z+(v?q*o:0),ry+(r()-.5)*.12,w/2+.12,1.08,1.26,col(),(r()-.5)*.07)}else put(x,1.63,z,ry+(r()-.5)*.05,w-.35,1.08,1.28,col(),(r()-.5)*.04)};
+  for(let q=0;q<NX;q++)for(let c=0;c<=NC;c++)if(wallV(c,q)){const x=X0+c*CS,z=ZM+q*CS;seg(x,z+CS/2,1);solid(x-WT,x+WT,z,z+CS)}
+  for(let q=0;q<=NR;q++)for(let c=0;c<NC;c++)if(wallH(c,q)){const x=X0+c*CS,z=ZM+q*CS;seg(x+CS/2,z,0);solid(x,x+CS,z-WT,z+WT)}
+  for(let q=0;q<=NR;q++)for(let c=0;c<=NC;c++)if(post(c,q)){const x=X0+c*CS,z=ZM+q*CS;put(x,1.12,z,r()*3,1.62,2.3,1.62,col());put(x,2.42,z,r()*3,.95,.55,.95,PCOL[6]);solid(x-WT-.05,x+WT+.05,z-WT-.05,z+WT+.05)}
+  // 迷宮兩側封起來，不能從外面繞過去
+  for(const s of[-1,1])for(const z of[ZM,ZL-.2]){seg(s*28.4,z,0);put(s*31.4,1.1,z,0,1.7,2.3,1.5,col());solid(s<0?-34:25,s<0?-25:34,z-WT,z+WT)}
+  // 可以躲的枕頭堆
+  for(const[x,z]of PILE){for(let k=0;k<7;k++){const a=k/7*6.283+r()*.3;put(x+Math.cos(a)*1.02,.42+r()*.12,z+Math.sin(a)*1.02,-a+1.57,1.35,.8,.62,col(),(r()-.5)*.3,.35)}for(let k=0;k<4;k++){const a=k*1.571+.5;put(x+Math.cos(a)*.62,1.05,z+Math.sin(a)*.62,-a+1.57,1.15,.68,.52,col(),(r()-.5)*.4,.5)}put(x+.1,1.5,z,r()*3,1.05,.5,.8,PCOL[6],.12)}
+  const ms=[0,1,2].map(k=>lam(0xffffff,{map:pillowTex(k)})),cc=new THREE.Color();A.pzi=[];L.forEach((l,i)=>{if(!l.length)return;const im=new THREE.InstancedMesh(pg,ms[i%3],l.length);l.forEach(([m,c],k)=>{im.setMatrixAt(k,m);im.setColorAt(k,cc.setHex(c))});im.castShadow=im.receiveShadow=true;im.computeBoundingSphere();Z.g.add(im)});
+  Z.sign('大熊的枕頭迷宮\n拿 5 罐蜂蜜再逃出去',0,3.5,z0+ZM-.2,Math.PI,7,2,{size:58,bg:'#23324a',fg:'#ffd23f',border:'#fff'});Z.sign('3 道鎖都打開\n再長按拉桿開門',LEV[0]+3.4,2.4,z0+ZL-1.6,Math.PI,3.2,1.3,{size:60});for(const s of[-1,1])Z.box(M.wood,LEV[0]+3.4+s*1.3-.07,0,z0+ZL-1.56,LEV[0]+3.4+s*1.3+.07,1.8,z0+ZL-1.44);
+  house(Z,r,-27,z0+5.5,1.57,'House_2');house(Z,r,27,z0+5,-1.57,'House_1');for(const[x,z]of[[-19,7],[20,8],[-14,3],[15,3.5]])tree(Z,r,x,z0+z,2);for(let z=ZM+5;z<ZL-3;z+=6)for(const s of[-1,1])tree(Z,r,s*(29+r()*2),z0+z,1.5+r()*.6);
+  coin(-22.5,1.3,z0+MAZE.ZM+7.5);coin(22.5,1.3,z0+MAZE.ZM+47.5);ban(6,z0+4);ban(-6,z0+5);balloons(Z,-4.6,z0+9);balloons(Z,4.6,z0+9);for(let i=0;i<44;i++){const x=(r()-.5)*58,z=i%3?z0+2+r()*8:z0+ZX+2+r()*8;if(Math.abs(x)>4&&(i%3||Math.abs(x)<23&&Math.abs(x-LEV[0])>3))Z.put(pick(r,['Flowers','Grass_Short','Flowers','Bush_1']),x,z,r()*6,.9+r()*.4,{solid:false})}Z.done();return Z}
 // ---- 第 7 關：照相館 ----
 function photo(){const Z=new Zone(),r=rng(19);Z.z=ZONES[6];const{z0}=Z.z;shell(Z,6,r);const sz=z0+46;
   Z.box(M.c[5],-10,-.02,z0+43,10,.05,z0+50,{solid:false});Z.box(M.c[4],-10,0,z0+50,10,8.9,z0+50.3);for(const s of[-1,1]){Z.box(M.c[2],s*10.3-.35,0,z0+49.7,s*10.3+.35,9.4,z0+50.6);Z.add(E(S(.6),M.c[0]),s*10.3,9.8,z0+50.2)}

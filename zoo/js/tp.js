@@ -2,21 +2,21 @@
 // 用第三人稱的關卡（從 0 算）：要看腳下、看四周、閃東西的。其他要看字、認動物、在室內的維持第一人稱
 export const TPZ=new Set([0,2,5,8,9,11,12,13,15,16,17,18,19]);
 export default X=>{const{THREE,scene,me,phys,clamp,lerp,damp,angd}=X,hyp=Math.hypot;
- const HU=1.25,R=4.7;let orb=0,k=TPZ.has(0)?1:0,rr=R,uu=3.1,body=null,bsp='',bpc=-1,my=0,lx=0,lz=0,sp=0,rx=0,sl=0,fl=0,near=false,hs=null;
+ const HU=1.25,R=4.7;let mz=0,orb=0,k=TPZ.has(0)?1:0,rr=R,uu=3.1,body=null,bsp='',bpc=-1,my=0,lx=0,lz=0,sp=0,rx=0,sl=0,fl=0,near=false,hs=null;
  const anchor=new THREE.Group();scene.add(anchor);
  const rideH=()=>me.ride?1.1*me.ride.a.s:0;
  // 這些情況由關卡自己畫（保齡球、牆洞、餐廳），或房子正在翻轉
  const own=()=>!!me.bw||X.L3.tpOn()||X.L4.tpOn()||X.L5.on(),rolling=()=>!!X.L2.roll?.in;
  function cam(c,dt){const z=X.zoneAt(me.z),want=rolling()||!TPZ.has(z)?0:1;k=damp(k,want,want?6:16,dt);if(k<.004)return;
   const sz=clamp(X.size(),.55,1.9),big=.55+.45*sz,up0=clamp(3.1-me.pitch*1.7,1.1,4.7)*big+rideH(),Y=me.yaw+(orb=damp(orb,X.pull()?1.12:0,X.pull()?4:7,dt)),s=Math.sin(Y),co=Math.cos(Y),hy=me.y+HU*Math.min(sz,1.2)+rideH();
-  const fx=X.far?X.far(dt):0;let D=(R-Math.min(1,orb)*.3+fx*4.6)*big,U=up0-Math.min(1,orb)*.75+fx*3.7;const top=X.roof(z,me);if(top!==null)U=Math.min(U,top-.35-me.y);
+  mz=damp(mz,X.L6.hi()?1:0,3,dt);const fx=X.far?X.far(dt):0;let D=(R-mz*.5-Math.min(1,orb)*.3+fx*4.6)*big,U=up0-Math.min(1,orb)*.75+fx*3.7+mz*3.7;const top=X.roof(z,me);if(top!==null)U=Math.min(U,top-.35-me.y);
   // 背後有牆就把鏡頭往前收，牆壁不會擋住自己
   const px=co*.28,pz=-s*.28;let t=1;for(const q of[0,1,-1])t=Math.min(t,phys.ray(me.x+px*q,hy,me.z+pz*q,me.x-s*D+px*q,me.y+U,me.z-co*D+pz*q,1.5,1.3));
-  if(t<1)t=Math.max(.12,t-.3/D);const d=D*t,u=lerp(top!==null?Math.min(3.7*big+rideH(),top-.35-me.y):3.7*big+rideH(),U,t);
+  if(t<1)t=Math.max(.12,t-.3/D);const d=D*t,u=lerp(top!==null?Math.min(3.7*big+rideH(),top-.35-me.y):3.7*big+rideH()+mz*3,U,t);
   rr=damp(rr,d,d<rr?22:5,dt);uu=damp(uu,u,u<uu?14:7,dt);if(Math.abs(rr-d)>9)rr=d;
   const f=k*k*(3-2*k);near=rr*f<1.05&&uu*f<2.5*sz;
   c.position.set(lerp(c.position.x,me.x-s*rr,f),lerp(c.position.y,me.y+uu+(me.sink>0?-.3:0),f),lerp(c.position.z,me.z-co*rr,f));
-  const w=Math.max(0,1-rr/D),tilt=lerp(-.3-fx*.15,-Math.atan2(uu-.9-rideH(),rr+1),w)+me.pitch*.62;c.rotation.x=lerp(c.rotation.x,clamp(tilt,-1.35,1.1),f);
+  const w=Math.max(0,1-rr/D),tilt=lerp(-.3-fx*.15-mz*.46,-Math.atan2(uu-.9-rideH(),rr+1),w)+me.pitch*.62;c.rotation.x=lerp(c.rotation.x,clamp(tilt,-1.35,1.1),f);
   // 滑倒、翻滾演在動物身上，鏡頭只跟著晃一點
   c.rotation.z=lerp(c.rotation.z,X.sway(),f);
   // 拉扯時鏡頭繞到旁邊，兩邊都看得到
