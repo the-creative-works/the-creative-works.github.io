@@ -1,7 +1,8 @@
 // 第 19 關：大熊的枕頭迷宮。大熊會看、會聽、會聞、會預判和包抄；玩家靠牆擋視線、躲枕頭堆、用道具逃出去
 // H 的編號：32、149、150 三隻大熊（1 人 1 隻、2～3 人 2 隻、4 人以上 3 隻）
 // 大熊狀態：0 不在場 1 追 2 起疑 3 抱住人 4 巡邏 5 去查看 6 搜索 7 嚇到或滑倒 8 放棄 9 大吼 10 翻枕頭堆 11 丟人 12 按鬧鐘 13 打瞌睡 14 翻牆（2 秒）
-import * as M from './maze.js?v=f33d9228';
+import {NR as RN,NL,HALF} from './dark.js?v=6ac82e3d';
+import * as M from './maze.js?v=6ac82e3d';
 export default X=>{
 const{THREE,scene,me,H,A,ZONES,sfx,au,rnd,pick,E,S:Sp,C,lam,glow,clamp,lerp,damp,angd,flag,setF,reg,setR,sub,big,confetti,bubble,net,avs,$}=X;
 const{CS,NC,NR,N,ZM,ZX,ZL,cell,cOf,rOf,cx,cz,NB,distTo,step,cast,los,keep,JSP,PILE,ITEM,DUCK,LEV,wallV,wallH,X0,NX,WH,WT,hy,HL}=M;
@@ -137,9 +138,9 @@ const CR=9,G={dk:null,pf:[]};const o3=new THREE.Object3D();
 function build(){const z0=Z0(),add=(m,x,y,z)=>{m.position.set(x,y,z0+z);G.r.add(m);return m};G.r=new THREE.Group();scene.add(G.r);const cr=X.crowd;
   G.b=[null,...[[.93,.66,.4],[.5,.36,.42]].map(c=>{const a=cr.add('polar',0,0,{s:2.05,own:1,far:110,vis:false});X.tint(a,new THREE.Color(...c));return a})];
   const ic=(t,f,s)=>X.tex(128,128,g=>{g.clearRect(0,0,128,128);g.font='900 112px sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=22;g.strokeStyle=s;g.strokeText(t,64,68);g.fillStyle=f;g.fillText(t,64,68)},{clamp:1});G.it={q:ic('?','#ffd23f','#23324a'),e:ic('!','#ff3b30','#fff'),z:ic('Z','#3f8dff','#fff'),n:ic('♪','#ff7eb0','#fff')};
-  G.ic=BI.map(()=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:G.it.q,transparent:true,depthTest:false,fog:false,toneMapped:false}));s.renderOrder=20;s.visible=false;scene.add(s);return s});
+  G.ic=BI.map(()=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:G.it.q,transparent:true,depthTest:false,fog:false,toneMapped:false}));s.renderOrder=20;s.visible=false;scene.add(s);X.DK.lit(s.material);return s});
   // 視線扇形：被牆擋住的地方不會畫出來，畫多少就是看得到多少
-  G.cn=BI.map(()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array((1+27*CR)*3),3));const ix=[];for(let i=1;i<27;i++)ix.push(0,i,i+1);for(let r=1;r<CR;r++)for(let i=0;i<26;i++){const a=1+(r-1)*27+i,b=a+27;ix.push(a,b,a+1,a+1,b,b+1)}g.setIndex(ix);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xff5a4d,transparent:true,opacity:.34,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,fog:false}));m.frustumCulled=false;m.renderOrder=3;m.visible=false;scene.add(m);return m});
+  G.cn=BI.map(()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array((1+27*CR)*3),3));const ix=[];for(let i=1;i<27;i++)ix.push(0,i,i+1);for(let r=1;r<CR;r++)for(let i=0;i<26;i++){const a=1+(r-1)*27+i,b=a+27;ix.push(a,b,a+1,a+1,b,b+1)}g.setIndex(ix);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xff5a4d,transparent:true,opacity:.34,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,fog:false}));X.DK.lit(m.material);m.frustumCulled=false;m.renderOrder=3;m.visible=false;scene.add(m);return m});
   G.jr=[0,1,2,3,4].map(()=>{const g=X.mk.jar();g.scale.setScalar(1.25);return add(g,0,0,0)});
   G.im=ITEM.map(([x,z,t])=>{const g=t==1?X.mk.clock():t==2?bomb():slip();g.scale.setScalar(t==1?1.8:1.3);const p=add(E(C(.75,.85,.16,28),lam([0,0x1e7bff,0xff86b3,0x35b98a][t])),x,.09+hy(x,z),z);p.receiveShadow=true;return add(g,x,.35,z)});
   G.dk=DUCK.map(([x,z],i)=>{const g=X.mk.duck();g.scale.setScalar(1.15);add(g,x,0,z);return{g,on:0,sq:0,x,z}});for(const d of G.dk){G.r.remove(d.g);scene.add(d.g)}
@@ -148,9 +149,17 @@ function build(){const z0=Z0(),add=(m,x,y,z)=>{m.position.set(x,y,z0+z);G.r.add(
   // 大門的拉桿
   {const g=new THREE.Group();g.add(E(C(.9,1.1,.3,28),lam(0x23324a),0,.15,0),E(C(.5,.6,1,24),lam(0xffc928),0,.75,0));const l=new THREE.Group();l.add(E(C(.09,.09,1.5,12),lam(0xd5dae0),0,.75,0),E(Sp(.28,18,12),lam(0xff3b30),0,1.55,0));l.position.y=1.2;g.add(l);g.l=l;G.lv=add(g,LEV[0],0,LEV[1])}
   // 三道鎖
-  G.sw=[0,1,2].map(()=>{const g=new THREE.Group();g.add(E(C(.62,.78,.24,26),lam(0x23324a),0,.12,0),E(C(.3,.38,.9,20),lam(0xfff6e6),0,.65,0));const b=E(Sp(.42,20,14),new THREE.MeshBasicMaterial({color:0xff3b30,toneMapped:false}),0,1.35,0);g.add(b);g.b=b;return add(g,0,0,0)});
+  G.sw=[0,1,2].map(()=>{const g=new THREE.Group();g.add(E(C(.62,.78,.24,26),lam(0x23324a),0,.12,0),E(C(.3,.38,.9,20),lam(0xfff6e6),0,.65,0));const b=E(Sp(.42,20,14),new THREE.MeshBasicMaterial({color:0xff3b30,toneMapped:false}),0,1.35,0);X.DK.lit(b.material);g.add(b);g.b=b;return add(g,0,0,0)});
+  // 手電筒
+  G.tl=[...Array(NL)].map(()=>{const g=new THREE.Group(),a=E(C(.075,.075,.42,14),lam(0x23324a),0,0,0),h=E(C(.15,.09,.16,16),lam(0xffc928),0,0,.27),l=E(Sp(.12,12,8),X.DK.lit(new THREE.MeshBasicMaterial({color:0xfff6d0,toneMapped:false})),0,0,.34,[1,1,.4]);a.rotation.x=h.rotation.x=Math.PI/2;g.add(a,h,l);g.visible=false;scene.add(g);return g});
   G.mc=$('bmap');G.mx=G.mc.getContext('2d');G.mc.onclick=()=>{G.sm=!G.sm;G.mc.classList.toggle('sm',!!G.sm)}}
 const bomb=()=>{const g=new THREE.Group();g.add(E(Sp(.42,18,12),lam(0xffffff),0,.42,0,[1.25,.8,.9]));for(const s of[-1,1])g.add(E(Sp(.12,10,8),lam(0xff86b3),s*.5,.42,0));for(let i=0;i<5;i++){const f=E(Sp(.12,8,6),lam(0xffe3ee),Math.cos(i*1.3)*.25,.75+i%2*.08,Math.sin(i*1.3)*.2,[.5,1.5,.25]);f.rotation.z=(i-2)*.35;g.add(f)}return g},slip=()=>{const g=new THREE.Group();for(const s of[-1,1]){g.add(E(Sp(.26,16,10),lam(0x35b98a),s*.26,.16,0,[.85,.45,1.5]),E(Sp(.22,14,10),lam(0xffffff),s*.26,.26,.16,[1,.75,.9]),E(Sp(.06,8,6),lam(0xff86b3),s*.26,.42,.3))}return g};
+// 手電筒：自己和最近的三位朋友。大熊很近的時候會閃
+let dkC=0,fk=1,fkT=0;function dkU(dt,on,ch,d,st){const U=X.DK.u,z0=Z0();U.k.value=damp(U.k.value,on?1:0,on?2.6:3.5,dt);if(U.k.value<.004&&!on){U.k.value=0;G.tl.forEach(g=>g.visible=false);return}U.t.value=X.clock%600;U.ch.value=dkC=damp(dkC,ch?1:0,5,dt);U.amb.value=damp(U.amb.value,st>1?.075:.105,2,dt);
+  if((fkT-=dt)<0){fkT=.05+rnd()*.12;fk=d<9&&rnd()<(ch?.3:.16)?.25+rnd()*.35:1}
+  const l=[[me.x,me.y,me.z,me.yaw,me.hug||me.pl>=0?0:1]];for(const[id,o]of net.peers){const v=X.avs.get(id)?.a;if(v&&o.d?.p&&X.zoneAt(o.d.p[2])==ZI&&hyp(v.x-me.x,v.z-me.z)<40)l.push([v.x,v.y,v.z,v.yaw,o.d.bf?.[0]>=0?0:1])}
+  l.splice(1,9,...l.slice(1).sort((a,b)=>hyp(a[0]-me.x,a[2]-me.z)-hyp(b[0]-me.x,b[2]-me.z)).slice(0,NL-1));
+  for(let i=0;i<NL;i++){const q=l[i],g=G.tl[i];g.visible=!!q&&q[4]>0&&U.k.value>.25;U.I.value[i]=q?q[4]?i?1:fk:.35:0;if(!q)continue;const[x,y,z,w]=q,s=Math.sin(w),c=Math.cos(w);U.L.value[i].set(x,y+.9,z,w);g.position.set(x-c*.62+s*.3,y+.72,z+s*.62+c*.3);g.rotation.y=w;for(let j=0;j<RN;j++){const a=w+(j/(RN-1)*2-1)*HALF;U.ry.value[i*RN+j]=q[4]?cast(x,z-z0,Math.sin(a),Math.cos(a),21):-9}}}
 const m1=h=>h.mode==14&&hyp(h.x-me.x,h.z-me.z)<20;
 function drawMap(){const g=G.mx,W=G.mc.width,Hh=G.mc.height,k=W/(NC*CS+4),z0=Z0(),st=stage(),px=x=>W/2-x*k,py=z=>Hh-5-(z-ZM+6)*k;g.clearRect(0,0,W,Hh);g.fillStyle='#fffdf5';g.beginPath();g.roundRect(0,0,W,Hh,14);g.fill();for(let i=0;i<NC*NR;i++)if(HL[i]){g.fillStyle=HL[i]>1?'#ffcf8a':'#ffe9bf';g.fillRect(px(X0+(cOf(i)+1)*CS),py(ZM+(rOf(i)+1)*CS),CS*k+.5,CS*k+.5)}g.strokeStyle='#4b3d86';g.lineWidth=4;g.lineCap='round';g.beginPath();for(let r=0;r<=NR;r++)for(let c=0;c<=NC;c++){const x=px(X0+c*CS),z=py(ZM+r*CS);if(r<NR&&wallV(c,r)){g.moveTo(x,z);g.lineTo(x,py(ZM+(r+1)*CS))}if(c<NC&&wallH(c,r)){g.moveTo(x,z);g.lineTo(px(X0+(c+1)*CS),z)}}g.stroke();
   const dot=(x,z,R,c,s)=>{g.fillStyle=c;g.beginPath();g.arc(px(x),py(z),R,0,7);g.fill();if(s){g.strokeStyle=s;g.lineWidth=2;g.stroke()}};
@@ -169,7 +178,7 @@ function vis(dt,mzn){const n=Math.abs(mzn-ZI)<=1,z0=Z0(),T=X.clock,inZ=mzn==ZI&&
     // 頭上的符號
     const s=G.ic[k],q=m==1||m==9?'e':m==2||m==5||m==6||m==10?'q':m==13?'z':m==8?'n':null;if(q&&!dn){s.visible=true;if(s.material.map!==G.it[q])s.material.map=G.it[q];const u=m==2?.8+(h.wr||0)*1.3:m==1?1.7+Math.sin(T*16)*.15:1.1;s.scale.setScalar(u*1.15);s.position.set(h.x,a.y+3.5+Math.sin(T*3+k)*.08,h.z)}
     // 視線扇形
-    if(inZ&&cone()&&![0,3,7,8,9,11,13].includes(m)&&hyp(h.x-me.x,h.z-me.z)<38){const c=G.cn[k],P=LV[st];c.visible=true;if((c.t=(c.t||0)-dt)<0){c.t=.07;const p=c.geometry.attributes.position,R=P.R*(k==0?1.12:1);p.setXYZ(0,h.x,.2+hy(h.x,h.z-z0),h.z);for(let j=0;j<27;j++){const w=a.vy2-.9+1.8*j/26,dx=Math.sin(w),dz=Math.cos(w),l=cast(h.x,h.z-z0,dx,dz,R);for(let r=1;r<=CR;r++){const q=l*r/CR,X1=h.x+dx*q,Z1=h.z+dz*q;p.setXYZ(1+(r-1)*27+j,X1,.2+hy(X1,Z1-z0),Z1)}}p.needsUpdate=true}c.material.color.setHex(m==1?0xff2015:m==2?0xff8a1f:0xffd23f);c.material.opacity=m==1?.5:m==2?.45:.32}
+    if(inZ&&cone()&&![0,3,7,8,9,11,13].includes(m)&&hyp(h.x-me.x,h.z-me.z)<38){const c=G.cn[k],P=LV[st];c.visible=true;if((c.t=(c.t||0)-dt)<0){c.t=.07;const p=c.geometry.attributes.position,R=P.R*(k==0?1.12:1);p.setXYZ(0,h.x,.2+hy(h.x,h.z-z0),h.z);for(let j=0;j<27;j++){const w=a.vy2-.9+1.8*j/26,dx=Math.sin(w),dz=Math.cos(w),l=cast(h.x,h.z-z0,dx,dz,R);for(let r=1;r<=CR;r++){const q=l*r/CR,X1=h.x+dx*q,Z1=h.z+dz*q;p.setXYZ(1+(r-1)*27+j,X1,.2+hy(X1,Z1-z0),Z1)}}p.needsUpdate=true}c.material.color.setHex(m==1?0xff2015:m==2?0xff5a1f:0xffa01f);c.material.opacity=m==1?.66:m==2?.6:.5}
     if(inZ&&!dn){const d=hyp(h.x-me.x,h.z-me.z),p=[h.x,h.z],fast=m==1||m==5&&h.mv>5;if(h.mv>.4){a.sn=(a.sn||0)-dt*h.mv;if(a.sn<0){a.sn=fast?1.85:2.1;if(d<34){if(fast)au.gallop(p,1.25);else{au.tone(92,.14,{to:40,v:.6,pos:p});au.nz(.06,{f:420,v:.3,pos:p})}if(fast&&d<12)X.shake(.14*(1-d/12)+.03)}}}
       // 追的時候一直低吼、喘氣；平常偶爾低吼，聽聲音就知道牠在哪一邊
       a.rn=(a.rn??3)-dt;if(a.rn<0){if(fast){a.br=!a.br;au.bear(a.br?2:3,p,a.br?1.25:1.1);a.rn=a.br?.75:.85+rnd()*.6}else if([4,5,6].includes(m)){if(d<32)au.bear(1,p,.95,.9);a.rn=st>1?3+rnd()*3:6+rnd()*5}else a.rn=1}if(m==14&&(a.sc-=dt)<0){a.sc=.24;au.nz(.12,{f:1300,to:500,ft:'bandpass',v:.6,pos:p});sfx.splat(p)}}});
@@ -182,9 +191,10 @@ function vis(dt,mzn){const n=Math.abs(mzn-ZI)<=1,z0=Z0(),T=X.clock,inZ=mzn==ZI&&
   const j=cntJ()+(bz().r?0:-9);if(j!==js){const o=js;js=j;if(o>=0&&j>=0&&inZ&&!dn){if(j>=JN){big('大熊生氣了！','打開 3 道鎖，再去最後面拉開大門',3.2);sfx.big();X.shake(.6)}else if(j<o){sfx.no();sub(`大熊搶回一罐蜂蜜，現在 ${j}/${JN}`,2.6)}else{sfx.ding();if(j==2)big('大熊變聰明了！','牠們會搜索、聞腳印、翻枕頭堆',2.6);else sub(`拿到蜂蜜 ${j}/${JN}`,2)}}}
   {const q=bz().r?swN():0;if(q!==sj){const o=sj;sj=q;if(q>o&&o>=0&&inZ&&!dn){sfx.ding();if(q==3)big('鎖都開了！','跑到最後面，長按拉桿 3 秒',2.6);else sub(`開鎖 ${q}/3，大熊聽到了，快走！`,2.2)}}}
   // 緊張感：配樂、天色、暗角、視野
-  {const on=inZ&&!dn&&me.z>z0+ZM-5,ch=on&&(mine(1)||mine(14)||mine(3)),[b,d]=near(),nr=on&&b?clamp(1-(d-5)/17,0,1):0;if(ch)chT=2.2;else chT=Math.max(0,chT-dt);const sc=on?chT>0&&!me.hug?3:st>1?2:1:0;if(sc&&!wm){wm=1;au.warm()}if(au.st.scare!==sc)au.st.scare=sc;au.st.near=nr;
-    mo=damp(mo,on?st>1?1:.55+st*.15:0,1.6,dt);if(mo>.004||moL){moL=mo>.004;const q=moL?mo:0;li??=[scene.children.find(o=>o.isHemisphereLight),scene.children.find(o=>o.isDirectionalLight)];li[0].intensity=lerp(2.1,1.25,q);li[1].intensity=lerp(2.6,1.7,q);li[1].color.setHex(0xfff0cf).lerp(c1.setHex(0xff9a6b),q*.8);li[0].color.setHex(0xdff4ff).lerp(c1.setHex(0xb9a4ff),q*.8);scene.fog.color.setHex(0xc4ecff).lerp(c1.setHex(0x7a5aa8),q);scene.background.copy(scene.fog.color)}
-    dr=damp(dr,on?chT>0?.95:nr*.75+(st>1?.25:.1):0,4,dt);const o=dr<.01?0:dr*(chT>0?.82+.18*Math.sin(T*9):1),s=o.toFixed(2);if(s!==drS)$('dread').style.opacity=drS=s;
+  {const on=inZ&&!dn&&me.z>z0+ZM-2.5,ch=on&&(mine(1)||mine(14)||mine(3)),[b,d]=near(),nr=on&&b?clamp(1-(d-5)/17,0,1):0;if(ch)chT=2.2;else chT=Math.max(0,chT-dt);const sc=on?chT>0&&!me.hug?3:st>1?2:1:0;if(sc&&!wm){wm=1;au.warm()}if(au.st.scare!==sc)au.st.scare=sc;au.st.near=nr;
+    mo=damp(mo,on?1:0,1.8,dt);if(mo>.004||moL){moL=mo>.004;const q=moL?mo:0;li??=[scene.children.find(o=>o.isHemisphereLight),scene.children.find(o=>o.isDirectionalLight)];li[0].intensity=lerp(2.1,1.9,q);li[1].intensity=lerp(2.6,2.2,q);li[1].color.setHex(0xfff0cf).lerp(c1.setHex(0xffd9b0),q*.8);li[0].color.setHex(0xdff4ff).lerp(c1.setHex(0xc9d4ff),q*.8);scene.fog.color.setHex(0xc4ecff).lerp(c1.setHex(0x3a3f66),q);scene.background.copy(scene.fog.color)}
+    dr=damp(dr,on?chT>0?.95:nr*.6+(st>1?.15:0):0,4,dt);const o=dr<.01?0:dr*(chT>0?.82+.18*Math.sin(T*9):1),s=o.toFixed(2);if(s!==drS)$('dread').style.opacity=drS=s;
+    dkU(dt,on,ch,d,st);
     fv=damp(fv,ch?9:0,5,dt);if(fv>.05||fvL){fvL=fv>.05;const base=innerWidth<innerHeight?86:75;X.cam.fov=base+(fvL?fv:0);X.cam.updateProjectionMatrix()}
     // 自己出聲：提醒大熊聽到了
     const n=(me.say?.[0]||0)+me.bark*1e3+(me.vp?.[0]||0)*1e6;if(n!==sayN){if(sayN>=0&&on&&me.z>z0+ZM&&!me.hug){sub('你出聲了！大熊正往你這裡衝',2.2);X.ring(me.x,me.z);sfx.no()}sayN=n}}

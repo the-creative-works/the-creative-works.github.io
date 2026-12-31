@@ -1,5 +1,5 @@
 // 大熊的枕頭迷宮：格子地圖（場景、大熊 AI、小地圖共用）。z 從這一區的入口算起
-import {rng,shuffle} from './core.js?v=f33d9228';
+import {rng,shuffle} from './core.js?v=6ac82e3d';
 export const CS=5,NC=10,NR=16,NX=18,X0=-25,ZM=13,ZX=ZM+NR*CS,ZL=105,WT=.62,WH=2.25;// NX 包含迷宮後面的逃生區兩排
 export const N=NC*NX,id=(c,r)=>r*NC+c,cOf=i=>i%NC,rOf=i=>i/NC|0,cx=i=>X0+(cOf(i)+.5)*CS,cz=i=>ZM+(rOf(i)+.5)*CS;
 export const cell=(x,z)=>{const c=Math.floor((x-X0)/CS),r=Math.floor((z-ZM)/CS);return c<0||r<0||c>=NC||r>=NX?-1:id(c,r)};
