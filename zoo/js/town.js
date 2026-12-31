@@ -1,9 +1,10 @@
 // 動物小鎮地圖：農場、市集、公園、舞台、大街
-import {THREE,MOBILE,rng,pick,lam,glow,tex,noise,label,kitGeo,kitMat,kitInfo,Boxes,Phys,Nav,FONT,E,S,B,C} from './core.js?v=959f37ec';
-import mkHouse from './house.js?v=959f37ec';
-import mkKitchen from './kitchen.js?v=959f37ec';
-import {geo,info,vmat} from './models.js?v=959f37ec';
-export const ZONES=[{n:'雞飛狗跳農場',sub:'第 1 關 ★★☆☆☆｜撿蛋抓動物，別被叼走',z0:0,z1:60},{n:'肚子餓市集',sub:'第 2 關 ★★★☆☆｜猜謎語，評價保住 3 顆星',z0:70,z1:130},{n:'喬位子公園',sub:'第 3 關 ★★☆☆☆｜用食物帶 4 隻動物坐好',z0:140,z1:200},{n:'五音不全合唱團',sub:'第 4 關 ★★★☆☆｜照舞台的順序拍動物',z0:210,z1:270},{n:'誰是冒牌貨派對',sub:'第 5 關 ★★★★☆｜抓冒牌猴子，別弄壞氣氛',z0:280,z1:340},{n:'彩色果凍舞池',sub:'第 6 關 ★★★★☆｜照題目站，撐過 8 回合',z0:350,z1:410},{n:'動物照相館',sub:'第 7 關 ★★★☆☆｜照大照片把動物排好',z0:420,z1:480},{n:'鏡子迷宮',sub:'第 8 關 ★★★★☆｜一隻說真話，選對門',z0:490,z1:585},{n:'枕頭大戰',sub:'第 9 關 ★★★★☆｜守住棉被，撐過 3 波',z0:595,z1:655},{n:'巨大章魚燒',sub:'第 10 關 ★★★★★｜把章魚腳做成章魚燒',z0:665,z1:725},{n:'上下顛倒屋',sub:'第 11 關 ★★★★☆｜每間完成任務，拿 5 把鑰匙',z0:735,z1:795},{n:'夾娃娃機大逃亡',sub:'第 12 關 ★★★★☆｜推扭蛋進圈，夾走 12 顆',z0:805,z1:865},{n:'人體保齡球',sub:'第 13 關 ★★★★★｜滾下去撞企鵝，共 3 局',z0:875,z1:935},{n:'動物牆洞',sub:'第 14 關 ★★★★☆｜鑽進自己形狀的洞',z0:945,z1:1005},{n:'動物百貨電梯',sub:'第 15 關 ★★★★★｜照牌子做，完成 10 層',z0:1015,z1:1075},{n:'牧場分身術',sub:'第 16 關 ★★★★★｜錄分身幫你踩踏板',z0:1085,z1:1145},{n:'動物餐廳',sub:'第 17 關 ★★★★★｜人越多段數越多，門口可換難度',z0:1155,z1:1215},{n:'端珍奶過獨木橋',sub:'第 18 關 ★★★★☆｜傾斜手機保持平衡，送到 3 杯',z0:1225,z1:1285},{n:'大熊睡午覺',sub:'第 19 關 ★★★★★｜偷拿 5 罐蜂蜜，別吵醒牠',z0:1295,z1:1355},{n:'全鎮大暴走',sub:'最後一關 ★★★★★｜拉開距離，跑到終點',z0:1365,z1:1875}].map(z=>({...z,start:[0,z.z0-(z.z0?5:-3)],h:60}));
+import {THREE,MOBILE,rng,pick,lam,glow,tex,noise,label,kitGeo,kitMat,kitInfo,Boxes,Phys,Nav,FONT,E,S,B,C} from './core.js?v=7419e819';
+import mkHouse from './house.js?v=7419e819';
+import mkKitchen from './kitchen.js?v=7419e819';
+import * as WAY from './route.js?v=7419e819';
+import {geo,info,vmat} from './models.js?v=7419e819';
+export const ZONES=[{n:'雞飛狗跳農場',sub:'第 1 關 ★★☆☆☆｜撿蛋抓動物，別被叼走',z0:0,z1:60},{n:'肚子餓市集',sub:'第 2 關 ★★★☆☆｜猜謎語，評價保住 3 顆星',z0:70,z1:130},{n:'喬位子公園',sub:'第 3 關 ★★☆☆☆｜用食物帶 4 隻動物坐好',z0:140,z1:200},{n:'五音不全合唱團',sub:'第 4 關 ★★★☆☆｜照舞台的順序拍動物',z0:210,z1:270},{n:'誰是冒牌貨派對',sub:'第 5 關 ★★★★☆｜抓冒牌猴子，別弄壞氣氛',z0:280,z1:340},{n:'彩色果凍舞池',sub:'第 6 關 ★★★★☆｜照題目站，撐過 8 回合',z0:350,z1:410},{n:'動物照相館',sub:'第 7 關 ★★★☆☆｜照大照片把動物排好',z0:420,z1:480},{n:'鏡子迷宮',sub:'第 8 關 ★★★★☆｜一隻說真話，選對門',z0:490,z1:585},{n:'枕頭大戰',sub:'第 9 關 ★★★★☆｜守住棉被，撐過 3 波',z0:595,z1:655},{n:'巨大章魚燒',sub:'第 10 關 ★★★★★｜把章魚腳做成章魚燒',z0:665,z1:725},{n:'上下顛倒屋',sub:'第 11 關 ★★★★☆｜每間完成任務，拿 5 把鑰匙',z0:735,z1:795},{n:'夾娃娃機大逃亡',sub:'第 12 關 ★★★★☆｜推扭蛋進圈，夾走 12 顆',z0:805,z1:865},{n:'人體保齡球',sub:'第 13 關 ★★★★★｜滾下去撞企鵝，共 3 局',z0:875,z1:935},{n:'動物牆洞',sub:'第 14 關 ★★★★☆｜鑽進自己形狀的洞',z0:945,z1:1005},{n:'動物百貨電梯',sub:'第 15 關 ★★★★★｜照牌子做，完成 10 層',z0:1015,z1:1075},{n:'牧場分身術',sub:'第 16 關 ★★★★★｜錄分身幫你踩踏板',z0:1085,z1:1145},{n:'動物餐廳',sub:'第 17 關 ★★★★★｜人越多段數越多，門口可換難度',z0:1155,z1:1215},{n:'端珍奶過獨木橋',sub:'第 18 關 ★★★★★｜三段懸崖獨木橋，送到 3 杯',z0:1225,z1:1560},{n:'大熊睡午覺',sub:'第 19 關 ★★★★★｜偷拿 5 罐蜂蜜，別吵醒牠',z0:1570,z1:1630},{n:'全鎮大暴走',sub:'最後一關 ★★★★★｜拉開距離，跑到終點',z0:1640,z1:2150}].map(z=>({...z,start:[0,z.z0-(z.z0?5:-3)],h:60}));
 export const LZ=ZONES.length-1,BR=LZ-1;
 export const phys=new Phys(),root=new THREE.Group(),zg=[],nav=[];
 export const A={coins:[],bounce:[],doors:[],spin:[],bananas:[],homes:[],plates:[],stalls:[],seats:[],cars:[],lamps:[],hur:[]};
@@ -24,15 +25,15 @@ const trees=['CommonTree_4','CommonTree_5','BirchTree_1','PineTree_1','CommonTre
 const tree=(Z,r,x,z,s)=>Z.put(pick(r,trees),x,z,r()*6,s||1.7+r()*.7,{fit:.22});
 const house=(Z,r,x,z,ry,n,s=1)=>Z.put(n||pick(r,['House_1','House_2','House_1','House_3']),x,z,ry,s,{roof:pick(r,ROOF),fit:.9,hh:.72});
 const seal=(Z,z)=>{for(const s of[-1,1]){Z.box(M.hedge,s<0?-34:3,0,z-1.1,s<0?-3:34,1.5,z-.1);phys.add({x0:s<0?-60:3,x1:s<0?-3:60,y0:0,y1:60,z0:z-1.1,z1:z-.1})}};
-function shell(Z,i,r,o={}){const{z0,z1}=ZONES[i],X=o.x||32;Z.box(M.grass,-60,-.4,z0-(i?5:40),60,0,z1+5,{ts:9,solid:false,skip:'y-'});
-  for(const s of[-1,1]){phys.add({x0:s<0?-X-2:X,x1:s<0?-X:X+2,y0:0,y1:60,z0:z0-12,z1:z1+12});for(let z=z0+2;z<z1;z+=1.86*1.1)Z.put('Fence',s*(X-.1),z,Math.PI/2,1.1,{solid:false})}
+function shell(Z,i,r,o={}){const{z0,z1}=ZONES[i],X=o.x||32;for(const[a,b]of o.pit?[[z0-5,o.pit[0]],[o.pit[1],z1+5]]:[[z0-(i?5:40),z1+5]])Z.box(M.grass,-60,-.4,a,60,0,b,{ts:9,solid:false,skip:'y-'});
+  for(const s of[-1,1]){phys.add({x0:s<0?-X-2:X,x1:s<0?-X:X+2,y0:0,y1:60,z0:z0-12,z1:z1+12});for(let z=z0+2;z<z1;z+=1.86*1.1)if(!o.pit||z<o.pit[0]-1||z>o.pit[1]+1)Z.put('Fence',s*(X-.1),z,Math.PI/2,1.1,{solid:false})}
   // 看不見的高牆：不管被撞多高都不會飛出去
   if(i)seal(Z,z0);
   if(i<LZ){phys.add({x0:-60,x1:-3,y0:4,y1:60,z0:z1,z1:z1+1.2});phys.add({x0:3,x1:60,y0:4,y1:60,z0:z1,z1:z1+1.2});phys.add({x0:-3,x1:3,y0:4,y1:60,z0:z1,z1:z1+1.2});for(const s of[-1,1])phys.add({x0:s<0?-5:3,x1:s<0?-3:5,y0:0,y1:60,z0:z1+1.2,z1:z1+9});
   // 兩區之間的彩色城牆和大門
     for(const[a,b]of[[-60,-3],[3,60]]){Z.box(M.wall,a,0,z1,b,4,z1+1.2,{ts:4});Z.box(M.cap,a,4,z1-.25,b,4.5,z1+1.45)}for(const s of[-1,1]){Z.box(M.wall,s*4-1.1,0,z1-.6,s*4+1.1,6.5,z1+1.8,{ts:4});Z.add(E(new THREE.ConeGeometry(1.9,2.4,4),M.c[(i+1)%6]),s*4,7.7,z1+.6).rotation.y=.785;Z.add(E(S(.3),M.c[2]),s*4,9,z1+.6)}Z.box(M.c[(i+1)%6],-3,4.2,z1+.1,3,5.4,z1+1.1);Z.sign(ZONES[i+1].n,0,4.8,z1+.05,Math.PI,5.6,1,{bg:'#23324a',fg:'#ffd23f',border:null,size:66});
     Z.box(M.wall,-4,0,z1+1.2,-3,2.2,z1+9,{ts:4});Z.box(M.wall,3,0,z1+1.2,4,2.2,z1+9,{ts:4});for(let k=0;k<3;k++)for(const s of[-1,1])Z.put('Flowers',s*2.5,z1+2.6+k*2.3,r()*6,1.1,{solid:false})}
-  Z.box(M.road,-(o.rw||3),-.02,z0-6,o.rw||3,.02,z1+6,{ts:4,solid:false,skip:'x+x-z+z-y-'})}
+  for(const[a,b]of o.pit?[[z0-6,o.pit[0]+.9],[o.pit[1]-.9,z1+6]]:[[z0-6,z1+6]])Z.box(M.road,-(o.rw||3),-.02,a,o.rw||3,.02,b,{ts:4,solid:false,skip:'x+x-z+z-y-'})}
 function deco(Z,r,n,ok){const{z0,z1}=Z.z;for(let i=0;i<n*(MOBILE?.6:1);i++){const x=(r()-.5)*60,z=z0+3+r()*(z1-z0-6);if(Math.abs(x)<4.5||phys.near(x,z,1).some(c=>x>c.x0-.7&&x<c.x1+.7&&z>c.z0-.7&&z<c.z1+.7)||(ok&&!ok(x,z)))continue;Z.put(pick(r,['Flowers','Flowers','Grass_Short','Grass_Short','Grass','Bush_1','BushBerries_1','Rock_5']),x,z,r()*6,.8+r()*.5,{solid:false})}
   for(let z=z0-2;z<z1;z+=6.5)for(const s of[-1,1]){if(r()<.55)tree(Z,r,s*(35+r()*5),z+r()*3,2.2+r());else house(Z,r,s*(39+r()*2),z+2,-s*Math.PI/2)}}
 const coin=(x,y,z)=>A.coins.push([x,y,z]),hay=(Z,x,z)=>{const m=Z.add(E(C(1.1,1.2,.9,20),lam(0xf5cf63)),x,.45,z);Z.add(E(C(.8,.8,.06,20),lam(0xff86b3)),x,.93,z);phys.add({x0:x-.95,x1:x+.95,z0:z-.95,z1:z+.95,y0:0,y1:.9});A.bounce.push([x,z,1.2,m])},ban=(x,z)=>A.bananas.push([x,z]);
@@ -217,16 +218,37 @@ function ranch(){const Z=new Zone(),r=rng(43);Z.z=ZONES[15];const{z0}=Z.z;shell(
 // ---- 第 17 關：動物餐廳 ----
 function diner(){const Z=new Zone(),r=rng(44);Z.z=ZONES[16];const{z0}=Z.z;shell(Z,16,r);mkKitchen({THREE,E,lam,glow,tex,rng}).build({Z,A,z0,phys});
   for(const[x,z]of[[-19,10],[19,12],[-25,24],[25,30],[-20,42],[20,44],[-26,55],[26,55]])tree(Z,r,x,z0+z,2.1);house(Z,r,-26,z0+34,1.57,'House_1');house(Z,r,26,z0+20,-1.57,'House_2');coin(-15,1.2,z0+30);coin(15,1.2,z0+48);ban(5,z0+4);ban(-6,z0+5);balloons(Z,-13,z0+7);balloons(Z,13,z0+7);deco(Z,r,100,(x,z)=>Math.abs(x)>13||z>z0+58);Z.done();return Z}
-// ---- 第 18 關：端珍奶過獨木橋（橋在 levels5.js）----
-function bridge(){const Z=new Zone(),r=rng(47);Z.z=ZONES[17];const{z0}=Z.z;shell(Z,17,r);const a=z0+15,b=z0+44;
-  // 河和兩岸
-  Z.box(lam(0xf3dfae),-32,-.02,a-1.6,32,.05,b+1.6,{solid:false});Z.box(M.water,-32,-.01,a,32,.09,b,{solid:false});
-  for(let i=0;i<26;i++){const s=i%2?1:-1,x=-30+i*2.35;if(Math.abs(x)>3.5)Z.put('Rock_5',x,(s>0?b+.9:a-.9)+(r()-.5)*.8,r()*6,.7+r()*.6,{solid:false})}for(let i=0;i<16;i++){const x=(r()-.5)*58,z=a+2+r()*(b-a-4);Z.put('Lilypad',x,z,r()*6,1+r()*.6,{y:.1,solid:false})}
-  // 珍奶攤
-  Z.put('MarketStand_1',4.6,z0+8.3,Math.PI,1.35,{fit:.8});Z.sign('端珍奶過獨木橋\n灑出來的不算',-6.5,2.9,z0+6.4,Math.PI,5.6,1.9,{size:62,bg:'#8a4b22',fg:'#fff',border:'#ffd23f'});for(const s of[-1,1])Z.box(M.wood,-6.5+s*2.3-.08,0,z0+6.45,-6.5+s*2.3+.08,2.1,z0+6.6);
-  // 橋墩碰撞
-  for(const[x,z,h]of[[0,11.2,4.4],[0,49.3,4.4]])phys.add({x0:x-.8,x1:x+.8,z0:z0+z-.8,z1:z0+z+.8,y0:0,y1:h});
-  for(const[x,z]of[[-20,8],[21,9],[-26,12],[27,12],[-22,50],[22,51],[-14,55],[14,56],[-28,54],[28,55]])tree(Z,r,x,z0+z,2);house(Z,r,-27,z0+49,1.57,'House_1');house(Z,r,27,z0+48,-1.57,'House_2');coin(-22,1.2,z0+30);coin(20,1.2,z0+22);ban(6,z0+13);ban(-10,z0+13);balloons(Z,-3,z0+6);balloons(Z,9,z0+7);deco(Z,r,110,(x,z)=>z<a-2.5||z>b+2.5);Z.done();return Z}
+// ---- 第 18 關：端珍奶過獨木橋（深不見底的懸崖，路線在 route.js、橋在 levels5.js）----
+function rock(){const P=[],K=[],r=rng(77),c=new THREE.Color(),ST=[[2,0xf3cf8a],[-7,0xe8a866],[-17,0xc87a58],[-30,0x8d5a7c],[-46,0x4f4a92],[-70,0x27306e],[-110,0x141b48]].map(q=>[q[0],new THREE.Color(q[1])]);
+  const col=(y,k)=>{let i=0;while(i<ST.length-2&&y<ST[i+1][0])i++;const f=Math.min(1,Math.max(0,(ST[i][0]-y)/(ST[i][0]-ST[i+1][0])));c.copy(ST[i][1]).lerp(ST[i+1][1],f);return c.multiplyScalar(k)};
+  const tri=(a,b,d,g)=>{const y=(a[1]+b[1]+d[1])/3;if(g)c.setHex(g);else col(y,(.88+.22*r())*(Math.floor(y/2.6+Math.sin(a[2]*.2)*.7)%2?.93:1.05));for(const v of[a,b,d]){P.push(...v);K.push(c.r,c.g,c.b)}};
+  return{tri,quad(a,b,d,e,g){tri(a,b,d,g);tri(a,d,e,g)},
+    // 石柱：上面是草地，越往下越寬
+    spire(x,z,y,R,n=11,deep=-104){const ys=[0,-.45,-1.3,-4,-9,-17,-28,-42,-62,-85,deep],k=ys.map((h,j)=>[...Array(n)].map((_,i)=>{const a=i/n*6.2832+j*.13,q=j<2?R*(j?1.05:1):R*(.78+j*.075+r()*.2)+(j>4?(j-4)*.35:0);return[x+Math.cos(a)*q,Math.max(deep,y+h),z+Math.sin(a)*q]}));for(let j=0;j<ys.length-1;j++)for(let i=0;i<n;i++){const m=(i+1)%n;this.quad(k[j][i],k[j][m],k[j+1][m],k[j+1][i],j<1?0x7cc255:0)}for(let i=0;i<n;i++)tri([x,y+.02,z],k[0][(i+1)%n],k[0][i],i%2?0x93d468:0x8bcc60)},
+    mesh(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(K,3));g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,emissive:0x2a3050,emissiveIntensity:.35}));m.receiveShadow=true;m.frustumCulled=false;return m}}}
+function bridge(){const Z=new Zone(),r=rng(47);Z.z=ZONES[17];const{z0,z1}=Z.z,{ZA,ZE,RIM,RP,MS,ML,MR,at}=WAY;shell(Z,17,r,{pit:[z0+ZA-1,z0+ZE+1]});
+  // 地面挖一個大洞
+  {const s=new THREE.Shape([[-60,ZA-1.02],[60,ZA-1.02],[60,ZE+1.02],[-60,ZE+1.02]].map(p=>new THREE.Vector2(...p)));s.holes.push(new THREE.Path(RIM.map(p=>new THREE.Vector2(...p))));const g=new THREE.ShapeGeometry(s),p=g.attributes.position,u=g.attributes.uv,n=g.attributes.normal;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getY(i);p.setXYZ(i,x,0,z);u.setXY(i,x/9,-(z+z0)/9);n.setXYZ(i,0,1,0)}const ix=g.index.array;for(let i=0;i<ix.length;i+=3){const a=ix[i];ix[i]=ix[i+1];ix[i+1]=a}const m=Z.add(new THREE.Mesh(g,M.grass),0,0,z0);m.receiveShadow=true}
+  const K=rock();
+  // 崖壁
+  {const ys=[0,-.7,-2.6,-6,-11,-18,-27,-39,-54,-75,-106],n=RIM.length,cx=z=>0,g=ys.map((y,j)=>RIM.map(([x,z],i)=>{const a=RIM[(i+n-1)%n],b=RIM[(i+1)%n],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,o=j<1?0:j<2?.25:(r()-.62)*(1.1+j*.42);return[x+dz/l*o,y+(j>2?(r()-.5)*1.4:0),z-dx/l*o]}));for(let j=0;j<ys.length-1;j++)for(let i=0;i<n;i++){const m=(i+1)%n;K.quad(g[j][i],g[j][m],g[j+1][m],g[j+1][i],j<1?0x6fb84a:0)}}
+  for(const s of RP){const q=at(s);K.spire(q.x,q.z,q.y-.42,1.75)}for(const m of MS)K.spire(m.x,m.z,m.y,.62,8);for(const k of[0,1]){const q=at(ML[k]);K.spire(q.x,q.z,q.y-.42,MR,16)}
+  // 裝飾用的遠近石柱：離橋夠遠才放
+  const way=[...Array(260)].map((_,i)=>at(i/259*WAY.TL)),far=[];for(let i=0;i<150&&far.length<26;i++){const x=(r()-.5)*45,z=ZA+8+r()*(ZE-ZA-16),R=.9+r()*1.5;if(way.some(p=>Math.hypot(p.x-x,p.z-z)<R+4.4)||far.some(p=>Math.hypot(p[0]-x,p[1]-z)<6.5))continue;far.push([x,z]);const y=-1.5-r()*13;K.spire(x,z,y,R,9);if(R>1.6)Z.put('PineTree_1',x,z0+z,r()*6,.9+r()*.35,{y,solid:false})}
+  Z.add(K.mesh(),0,0,z0);
+  // 底下的霧和雲：看不到底
+  {const f=Z.add(new THREE.Mesh(new THREE.PlaneGeometry(130,ZE+90).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x131a46,fog:false,toneMapped:false})),0,-104,z0+(ZA+ZE)/2);f.castShadow=false;
+    const mt=tex(256,512,(g,w,h)=>{g.clearRect(0,0,w,h);for(let i=0;i<150;i++){const x=r()*w,y=r()*h,q=22+r()*46;for(const ox of[-w,0,w])for(const oy of[-h,0,h]){const G=g.createRadialGradient(x+ox,y+oy,0,x+ox,y+oy,q);G.addColorStop(0,'rgba(255,255,255,.2)');G.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=G;g.fillRect(x+ox-q,y+oy-q,q*2,q*2)}}});
+    A.mist=[[-38,0xaebfff,.5],[-56,0x7f93e8,.65],[-76,0x4c5cb8,.8]].map(([y,c,o],i)=>{const t=mt.clone();t.repeat.set(1.3,7+i);t.needsUpdate=true;const m=Z.add(new THREE.Mesh(new THREE.PlaneGeometry(64,ZE-ZA+10).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:t,color:c,transparent:true,opacity:o,depthWrite:false,fog:false,toneMapped:false})),0,y,z0+(ZA+ZE)/2);m.castShadow=false;m.renderOrder=i-3;return t});
+    const n=26,im=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),lam(0xffffff,{emissive:0x9fb4ff,emissiveIntensity:.35}),n*4),m4=new THREE.Matrix4(),q=new THREE.Quaternion();for(let i=0;i<n;i++){const x=(r()-.5)*38,y=-15-r()*17,z=ZA+6+r()*(ZE-ZA-12);for(let k=0;k<4;k++){const s=1.3+r()*1.5;im.setMatrixAt(i*4+k,m4.compose(new THREE.Vector3(x+(k-1.5)*1.9,y+r()*.8,z+r()*1.6),q,new THREE.Vector3(s*1.25,s*.6,s)))}}im.frustumCulled=false;Z.add(im,0,0,z0);A.cliffC=im}
+  // 珍奶攤和告示
+  Z.put('MarketStand_1',4.6,z0+8.3,Math.PI,1.35,{fit:.8});Z.sign('端珍奶過懸崖\n往下看會後悔',-6.5,2.9,z0+6.4,Math.PI,5.6,1.9,{size:62,bg:'#8a4b22',fg:'#fff',border:'#ffd23f'});for(const s of[-1,1])Z.box(M.wood,-6.5+s*2.3-.08,0,z0+6.45,-6.5+s*2.3+.08,2.1,z0+6.6);
+  // 崖邊護欄（橋口留空）
+  for(const z of[ZA-.35,ZE+.35])for(const s of[-1,1]){for(let x=2;x<32;x+=2.05)Z.put('Fence',s*(x+1),z0+z,0,1.1,{solid:false});phys.add({x0:s<0?-32:1.6,x1:s<0?-1.6:32,y0:0,y1:1.5,z0:z0+z-.15,z1:z0+z+.15})}
+  for(const[x,z]of[[-20,4],[21,5],[-27,7],[27,6],[-22,ZE+7],[22,ZE+6],[-14,ZE+10],[14,ZE+10],[-28,ZE+8],[28,ZE+9]])tree(Z,r,x,z0+z,2);// 兩側的樹和房子分段放，離太遠的那幾段不畫，手機才跑得動
+  const QN=7,QL=(ZE-ZA)/QN,Q=[...Array(QN)].map(()=>new Zone()),qz=z=>Q[Math.max(0,Math.min(QN-1,Math.floor((z-z0-ZA)/QL)))];A.clf=Q.map((q,i)=>{Z.g.add(q.g);q.cz=z0+ZA+(i+.5)*QL;return q});
+  for(let z=ZA+8;z<ZE-4;z+=12.5)for(const s of[-1,1]){const q=qz(z0+z);if(r()<.28)house(q,r,s*(34+r()),z0+z,-s*1.57);else tree(q,r,s*(31+r()*3),z0+z+r()*5,1.7+r()*.8)}for(let i=0;i<90;i++){const s=i%2?1:-1,z=z0+ZA+6+r()*(ZE-ZA-12);qz(z).put(pick(r,['Flowers','Grass_Short','Bush_1','Rock_5']),s*(29.5+r()*9),z,r()*6,.9+r()*.6,{solid:false})}Q.forEach(q=>q.done());
+  coin(-14,1.2,z0+5);coin(16,1.2,z0+ZE+6);ban(8,z0+4);ban(-10,z0+4);balloons(Z,-3,z0+4.5);balloons(Z,9.5,z0+5);for(let i=0;i<46;i++){const x=(r()-.5)*56,z=i%2?z0+2+r()*(ZA-5):z0+ZE+2.5+r()*9;if(Math.abs(x)>5&&!phys.near(x,z,1).some(c=>x>c.x0-.7&&x<c.x1+.7&&z>c.z0-.7&&z<c.z1+.7))Z.put(pick(r,['Flowers','Flowers','Grass_Short','Bush_1']),x,z,r()*6,.9+r()*.4,{solid:false})}Z.done();return Z}
 // 最後一關很長：前後兩半分開畫，看不到的那一半先不畫
 function split(mid){const M=new Zone(),P=[...mid,0].map(()=>new Zone()),w=z=>P[mid.filter(m=>z>=m).length];M.g.add(...P.map(p=>p.g));A.st=P.map(p=>p.g);A.stm=mid;return{g:M.g,box:(m,x0,y0,z0,x1,y1,z1,o)=>(z1-z0>60?M:w(z0)).box(m,x0,y0,z0,x1,y1,z1,o),put:(n,x,z,...a)=>w(z).put(n,x,z,...a),add:(m,x,y,z)=>w(z).add(m,x,y,z),sign:(...a)=>w(a[3]).sign(...a),done(){M.done();P.forEach(p=>p.done())}}}
 function street(){const Z=split([ZONES[LZ].z0+172,ZONES[LZ].z0+342]),r=rng(15);Z.z=ZONES[LZ];const{z0,z1}=Z.z;const X=7.5;seal(Z,z0);Z.box(M.grass,-60,-.4,z0-5,60,0,z1+60,{ts:9,solid:false,skip:'y-'});Z.box(M.road,-X,-.02,z0-6,X,.02,z1+46,{ts:4,solid:false,skip:'x+x-z+z-y-'});
